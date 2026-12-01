@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="650" viewBox="0 0 1080 650" role="img" aria-labelledby="title desc">
+<title id="title">수용전념치료의 여섯 가지 핵심 과정 · The Six Core Processes of ACT</title>
+<desc id="desc">여섯 과정이 함께 심리적 유연성을 기르는 과정을 한글과 영어로 설명합니다.</desc>
+<style>
+.ko{font-family:"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif}
+.en{font-family:Arial,sans-serif}
+.center{text-anchor:middle;fill:#132c43}
+.page-title{font-size:38px;font-weight:700}
+.subtitle{font-size:21px;fill:#506575}
+.card-title{font-size:23px;font-weight:700;fill:#162f44}
+.card-en{font-size:16px;font-weight:700;fill:#365269}
+.card-ko-detail{font-size:13.8px;fill:#283e51}
+.card-en-detail{font-size:12.5px;fill:#516677}
+</style>
+<rect width="1080" height="650" rx="24" fill="#f3f8fb"/>
+<text class="ko center page-title" x="540" y="64" xml:lang="ko">수용전념치료의 여섯 가지 핵심 과정</text>
+<text class="en center subtitle" x="540" y="98" xml:lang="en">The Six Core Processes of ACT</text>
+<g fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M338 211.5 C389 211.5,404 305,440 305" stroke="#087776" stroke-opacity=".36"/><circle cx="338" cy="211.5" r="4" fill="#087776" stroke="none"/>
+<path d="M338 366.5 C389 366.5,404 366,440 366" stroke="#4b5ca7" stroke-opacity=".36"/><circle cx="338" cy="366.5" r="4" fill="#4b5ca7" stroke="none"/>
+<path d="M338 521.5 C389 521.5,404 427,440 427" stroke="#8f5d14" stroke-opacity=".36"/><circle cx="338" cy="521.5" r="4" fill="#8f5d14" stroke="none"/>
+<path d="M742 211.5 C691 211.5,676 305,640 305" stroke="#785190" stroke-opacity=".36"/><circle cx="742" cy="211.5" r="4" fill="#785190" stroke="none"/>
+<path d="M742 366.5 C691 366.5,676 366,640 366" stroke="#37774b" stroke-opacity=".36"/><circle cx="742" cy="366.5" r="4" fill="#37774b" stroke="none"/>
+<path d="M742 521.5 C691 521.5,676 427,640 427" stroke="#a14d42" stroke-opacity=".36"/><circle cx="742" cy="521.5" r="4" fill="#a14d42" stroke="none"/></g>
+<g transform="translate(36 143)"><rect width="302" height="137" rx="16" fill="#fff" stroke="#d9e4eb"/><rect x="12" y="13" width="278" height="43" rx="10" fill="#e9f5f3"/><circle cx="29" cy="34" r="4.5" fill="#087776"/><text class="ko card-title" y="42" xml:lang="ko"><tspan x="43">수용</tspan></text><text class="en card-en" y="78" xml:lang="en"><tspan x="17">Acceptance</tspan></text><text class="ko card-ko-detail" y="99" xml:lang="ko"><tspan x="17">불편한 생각과 감정에 자리를 내어 줍니다.</tspan></text><text class="en card-en-detail" y="113" xml:lang="en"><tspan x="17">Make room for difficult</tspan><tspan x="17" dy="13">thoughts and feelings.</tspan></text></g>
+<g transform="translate(36 298)"><rect width="302" height="137" rx="16" fill="#fff" stroke="#d9e4eb"/><rect x="12" y="13" width="278" height="43" rx="10" fill="#edf0fb"/><circle cx="29" cy="34" r="4.5" fill="#4b5ca7"/><text class="ko card-title" y="42" xml:lang="ko"><tspan x="43">인지적 탈융합</tspan></text><text class="en card-en" y="78" xml:lang="en"><tspan x="17">Cognitive Defusion</tspan></text><text class="ko card-ko-detail" y="99" xml:lang="ko"><tspan x="17">생각에 휩쓸리지 않고 바라봅니다.</tspan></text><text class="en card-en-detail" y="113" xml:lang="en"><tspan x="17">Notice your thoughts without</tspan><tspan x="17" dy="13">being ruled by them.</tspan></text></g>
+<g transform="translate(36 453)"><rect width="302" height="137" rx="16" fill="#fff" stroke="#d9e4eb"/><rect x="12" y="13" width="278" height="43" rx="10" fill="#fcf2db"/><circle cx="29" cy="34" r="4.5" fill="#8f5d14"/><text class="ko card-title" y="42" xml:lang="ko"><tspan x="43">현재 순간에 머물기</tspan></text><text class="en card-en" y="78" xml:lang="en"><tspan x="17">Being Present</tspan></text><text class="ko card-ko-detail" y="99" xml:lang="ko"><tspan x="17">지금 여기에서 일어나는 일에 주의를 둡니다.</tspan></text><text class="en card-en-detail" y="113" xml:lang="en"><tspan x="17">Bring your attention to</tspan><tspan x="17" dy="13">the here and now.</tspan></text></g>
+<g transform="translate(742 143)"><rect width="302" height="137" rx="16" fill="#fff" stroke="#d9e4eb"/><rect x="12" y="13" width="278" height="43" rx="10" fill="#f4eef9"/><circle cx="29" cy="34" r="4.5" fill="#785190"/><text class="ko card-title" y="42" xml:lang="ko"><tspan x="43">맥락으로서의 자기</tspan></text><text class="en card-en" y="78" xml:lang="en"><tspan x="17">Self as Context</tspan></text><text class="ko card-ko-detail" y="99" xml:lang="ko"><tspan x="17">생각과 감정을 알아차리는 관점에 섭니다.</tspan></text><text class="en card-en-detail" y="113" xml:lang="en"><tspan x="17">Take the perspective from which you</tspan><tspan x="17" dy="13">can notice thoughts and feelings.</tspan></text></g>
+<g transform="translate(742 298)"><rect width="302" height="137" rx="16" fill="#fff" stroke="#d9e4eb"/><rect x="12" y="13" width="278" height="43" rx="10" fill="#edf5eb"/><circle cx="29" cy="34" r="4.5" fill="#37774b"/><text class="ko card-title" y="42" xml:lang="ko"><tspan x="43">가치</tspan></text><text class="en card-en" y="78" xml:lang="en"><tspan x="17">Values</tspan></text><text class="ko card-ko-detail" y="99" xml:lang="ko"><tspan x="17">내게 진정으로 중요한 것을 발견합니다.</tspan></text><text class="en card-en-detail" y="113" xml:lang="en"><tspan x="17">Discover what really</tspan><tspan x="17" dy="13">matters to you.</tspan></text></g>
+<g transform="translate(742 453)"><rect width="302" height="137" rx="16" fill="#fff" stroke="#d9e4eb"/><rect x="12" y="13" width="278" height="43" rx="10" fill="#fbede9"/><circle cx="29" cy="34" r="4.5" fill="#a14d42"/><text class="ko card-title" y="42" xml:lang="ko"><tspan x="43">전념 행동</tspan></text><text class="en card-en" y="78" xml:lang="en"><tspan x="17">Committed Action</tspan></text><text class="ko card-ko-detail" y="99" xml:lang="ko"><tspan x="17">중요하게 여기는 방향으로 한 걸음 내딛습니다.</tspan></text><text class="en card-en-detail" y="113" xml:lang="en"><tspan x="17">Take action in the direction</tspan><tspan x="17" dy="13">of what matters to you.</tspan></text></g>
+<g transform="translate(540 366)">
+<circle r="113" fill="#fff" stroke="#dfe9ef" stroke-width="1.5"/>
+<g fill="none" stroke-width="5" stroke-linecap="round"><path d="M5.60 -106.85 A107 107 0 0 1 89.74 -58.28" stroke="#087776"/><path d="M95.34 -48.58 A107 107 0 0 1 95.34 48.58" stroke="#4b5ca7"/><path d="M89.74 58.28 A107 107 0 0 1 5.60 106.85" stroke="#8f5d14"/><path d="M-5.60 106.85 A107 107 0 0 1 -89.74 58.28" stroke="#785190"/><path d="M-95.34 48.58 A107 107 0 0 1 -95.34 -48.58" stroke="#37774b"/><path d="M-89.74 -58.28 A107 107 0 0 1 -5.60 -106.85" stroke="#a14d42"/></g>
+<text class="en center" y="-18" font-size="36" font-weight="700" xml:lang="en">ACT</text>
+<text class="ko center" y="22" font-size="25" font-weight="700" xml:lang="ko">심리적 유연성</text>
+<text class="en center" y="53" font-size="14" xml:lang="en">Psychological Flexibility</text>
+</g>
+</svg>
