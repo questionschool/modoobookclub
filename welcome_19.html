@@ -157,6 +157,11 @@ button:disabled{cursor:default;opacity:.62}
 .act-process-figure img{display:block;width:100%;height:auto;border-radius:1rem;border:1px solid #d3e2eb;background:#f0f6fa}
 .act-process-figure figcaption{margin-top:.65rem;text-align:center;color:#435868;font-size:.875rem}
 .author-portrait{display:block;width:clamp(8.5rem,19vw,11rem);height:auto;margin-top:1rem;border-radius:1rem;border:1px solid #d3e2eb;background:#e7f1f7}
+.cover-switch{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit}
+.cover-switch:not(:disabled){cursor:pointer}
+.cover-switch:disabled{opacity:1}
+.cover-switch:focus-visible{outline:3px solid var(--red);outline-offset:5px;border-radius:.25rem}
+.hero-book [hidden]{display:none}
 </style>
 <script src="/signup.js?v=20261201-season19" defer></script>
 </head>
@@ -179,8 +184,11 @@ button:disabled{cursor:default;opacity:.62}
         <div class="actions"><a class="button" href="#apply">참가 신청하고 인사 남기기</a><a class="text-link" href="#schedule">낭독 일정 보기</a></div>
       </div>
       <figure class="hero-book">
-        <img src="https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1678551137i/61414149.jpg" width="500" height="751" alt="ACT with Love 영문 개정 2판 표지. 하늘빛 바탕에 짙은 남색과 붉은 제목, 서로 안고 있는 두 사람의 선 그림.">
-        <figcaption>영문 개정 2판 표지</figcaption>
+        <button class="cover-switch" type="button" aria-label="한국어판 표지 보기" disabled>
+          <img data-cover="english" src="https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1678551137i/61414149.jpg" width="500" height="751" alt="ACT with Love 영문 개정 2판 표지. 하늘빛 바탕에 짙은 남색과 붉은 제목, 서로 안고 있는 두 사람의 선 그림.">
+          <img data-cover="korean" src="https://hakjisahrd.com/data/goods/b3944_3.jpg" width="500" height="736" decoding="async" fetchpriority="low" alt="행동으로 사랑하라 한국어판 표지. 흑백의 숲길과 붉은 우산." hidden>
+        </button>
+        <figcaption aria-live="polite">영문 개정 2판 표지</figcaption>
       </figure>
     </div>
   </section>
@@ -296,5 +304,27 @@ button:disabled{cursor:default;opacity:.62}
   <p>모두의 새벽 + 낭만북클럽 · 농담과 지평</p>
   <a href="https://bookclub.questionschool.net/archive.html">함께 읽어 온 책과 기록</a>
 </footer>
+<script>
+(() => {
+  const figure = document.querySelector('.hero-book');
+  const button = figure.querySelector('.cover-switch');
+  const english = figure.querySelector('[data-cover="english"]');
+  const korean = figure.querySelector('[data-cover="korean"]');
+  const caption = figure.querySelector('figcaption');
+
+  function showCover(useKorean) {
+    english.hidden = useKorean;
+    korean.hidden = !useKorean;
+    button.setAttribute('aria-label', useKorean ? '영문 개정 2판 표지 보기' : '한국어판 표지 보기');
+    caption.textContent = useKorean
+      ? '한국어판 표지 · 누르면 영문판이 보입니다.'
+      : '영문 개정 2판 표지 · 누르면 한국어판이 보입니다.';
+  }
+
+  button.addEventListener('click', () => showCover(korean.hidden));
+  showCover(false);
+  button.disabled = false;
+})();
+</script>
 </body>
 </html>
