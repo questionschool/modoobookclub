@@ -250,36 +250,39 @@ function testMail() {
 }
 
 /**
- * 시즌 18 인사 카드 편집 API.
+ * 시즌 18–19 인사 카드 편집 API.
  * 기존 v5의 doGet/doPost를 legacyDoGet_/legacyDoPost_로 바꾼 뒤 이 파일을 추가합니다.
  * 비밀값은 Script Properties / Cache에만 보관하며 저장소에 넣지 않습니다.
  */
 const GREETING_HEADERS = ['글 ID', '수정 비밀번호 해시', '비밀번호 솔트', '수정 시각', '삭제 시각', '수정 버전', '접수 ID', '변경 ID'];
 const GREETING_ADMIN = 'thomas@questionschool.net';
-const GREETING_SITE = 'https://bookclub.questionschool.net/welcome_18.html';
+const GREETING_SEASONS = ['18', '19'];
+function greetingSite_(season) { return 'https://bookclub.questionschool.net/welcome_' + season + '.html'; }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  if (p.action === 'admin') return greetingAdminPage_();
-  if (String(p.season || '15') !== '18') return legacyDoGet_(e);
+  const season = String(p.season || '15');
+  if (p.action === 'admin') return greetingAdminPage_(season === '19' ? '19' : '18');
+  if (!GREETING_SEASONS.includes(season)) return legacyDoGet_(e);
   try {
     const sheet = greetingSheet_();
     const rows = greetingRows_(sheet);
-    return jsonResponse({ entries: rows.filter(r => String(r[5]) === '18' && r[7] && !r[11] && r[2] && r[4]).map(greetingPublic_).reverse() });
+    return jsonResponse({ ...(season === '19' ? { season } : {}), entries: rows.filter(r => String(r[5]) === season && r[7] && !r[11] && r[2] && r[4]).map(greetingPublic_).reverse() });
   } catch (err) { return jsonResponse({ error: 'server_error' }); }
 }
 
 function doPost(e) {
   let p;
   try { p = JSON.parse(e.postData.contents); } catch (err) { return jsonResponse({ok:false,error:'invalid_request'}); }
-  if (String(p.season || '15') !== '18') {
+  const season = String(p.season || '15');
+  if (!GREETING_SEASONS.includes(season)) {
     if (p.action === 'add') return legacyDoPost_(e);
     return jsonResponse({ok:false,error:'invalid_request'});
   }
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(20000);
-    return jsonResponse(greetingRequest_(p));
+    return jsonResponse(greetingRequest_(p, season));
   } catch (err) {
     return jsonResponse({ok:false,error:err.greetingCode || 'server_error'});
   } finally { if (lock.hasLock()) lock.releaseLock(); }
@@ -320,7 +323,7 @@ function greetingSheet_() {
 function greetingRows_(sheet) { return sheet.getLastRow()<2 ? [] : sheet.getRange(2,1,sheet.getLastRow()-1,15).getValues(); }
 function greetingDate_(value) { return value ? new Date(value).toISOString() : ''; }
 function greetingPublic_(r) {
-  return { id:String(r[7]), alias:String(r[2]||''), intro:String(r[3]||''), message:String(r[4]||''), season:'18', timestamp:greetingDate_(r[0]), updatedAt:greetingDate_(r[10]), revision:Number(r[12])||1, hasPassword:!!r[8] };
+  return { id:String(r[7]), alias:String(r[2]||''), intro:String(r[3]||''), message:String(r[4]||''), season:String(r[5]), timestamp:greetingDate_(r[0]), updatedAt:greetingDate_(r[10]), revision:Number(r[12])||1, hasPassword:!!r[8] };
 }
 function greetingAdmin_(token) {
   if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) return false;
@@ -337,7 +340,7 @@ function greetingAuthorize_(r,p) {
   }
   cache.remove(key); return 'author';
 }
-function greetingRequest_(p) {
+function greetingRequest_(p, season) {
   if(p.action==='adminCheck') return {ok:greetingAdmin_(p.adminToken), error:greetingAdmin_(p.adminToken)?undefined:'admin_expired'};
   if(p.action==='adminLogout') { if(greetingAdmin_(p.adminToken)) CacheService.getScriptCache().remove('greeting-admin:'+p.adminToken); return {ok:true}; }
   const sheet=greetingSheet_(), rows=greetingRows_(sheet);
@@ -345,30 +348,30 @@ function greetingRequest_(p) {
     const name=greetingText_(p.name,50,true), alias=greetingText_(p.alias,40,true), contact=greetingText_(p.contact,160,false);
     const intro=greetingText_(p.intro,2000,true), message=greetingText_(p.message,2000,true);
     // Cached v5 forms remain compatible; their posts can be assigned a password by the administrator.
-    const password=p.password == null ? '' : greetingPassword_(p.password);
+    const password=season === '18' && p.password == null ? '' : greetingPassword_(p.password);
     const requestId=greetingText_(p.requestId,80,false);
     if(requestId && !/^[a-zA-Z0-9-]{20,80}$/.test(requestId)) greetingFail_('invalid_request');
     if(p.test && !greetingAdmin_(p.adminToken)) greetingFail_('forbidden');
-    const existing=requestId && rows.find(r=>String(r[5])==='18' && r[13]===requestId);
+    const existing=requestId && rows.find(r=>String(r[5])===season && r[13]===requestId);
     if(existing) {
       if(existing[11] || !password || !greetingEqual_(existing[8],greetingHash_(existing[9],password))) greetingFail_('request_conflict');
       return {ok:true,entry:greetingPublic_(existing)};
     }
     const salt=Utilities.getUuid(), now=new Date();
-    const row=[now,greetingCell_(name),greetingCell_(alias),greetingCell_(intro),greetingCell_(message),'18',greetingCell_(contact),Utilities.getUuid(),password?greetingHash_(salt,password):'',salt,now,'',1,requestId,''];
+    const row=[now,greetingCell_(name),greetingCell_(alias),greetingCell_(intro),greetingCell_(message),season,greetingCell_(contact),Utilities.getUuid(),password?greetingHash_(salt,password):'',salt,now,'',1,requestId,''];
     sheet.appendRow(row);
     if(!p.test) {
-      try { MailApp.sendEmail({to:NOTIFY_EMAIL,subject:'[낭만북클럽 시즌 18] 새 인사말 · '+alias,body:'시즌 18 인사말이 새로 등록되었습니다.\n\n이름: '+name+'\n별칭: '+alias+'\n연락처: '+(contact||'(없음)')+'\n\n자기소개\n'+intro+'\n\n남기는 말\n'+message+'\n\n'+GREETING_SITE}); } catch(err) { Logger.log('Signup notification failed'); }
+      try { MailApp.sendEmail({to:NOTIFY_EMAIL,subject:'[낭만북클럽 시즌 '+season+'] 새 인사말 · '+alias,body:'시즌 '+season+' 인사말이 새로 등록되었습니다.\n\n이름: '+name+'\n별칭: '+alias+'\n연락처: '+(contact||'(없음)')+'\n\n자기소개\n'+intro+'\n\n남기는 말\n'+message+'\n\n'+greetingSite_(season)}); } catch(err) { Logger.log('Signup notification failed'); }
     }
     return {ok:true,entry:greetingPublic_(row)};
   }
   if(p.action==='receipt') {
-    const r=rows.find(r=>String(r[5])==='18' && r[13] && r[13]===p.requestId);
+    const r=rows.find(r=>String(r[5])===season && r[13] && r[13]===p.requestId);
     if(!r || r[11]) return {ok:false,error:'not_found'};
     greetingAuthorize_(r,p); return {ok:true,entry:greetingPublic_(r)};
   }
   if(!['update','delete','mutationStatus'].includes(p.action)) greetingFail_('invalid_request');
-  const index=rows.findIndex(r=>r[7]===p.id && String(r[5])==='18');
+  const index=rows.findIndex(r=>r[7]===p.id && String(r[5])===season);
   if(index<0) greetingFail_('not_found');
   const row=rows[index], role=greetingAuthorize_(row,p);
   if(p.action==='mutationStatus') return {ok:true,applied:row[14]===p.mutationId,deleted:!!row[11],entry:row[11]?undefined:greetingPublic_(row)};
@@ -410,14 +413,14 @@ function setupGreetingsV6() {
   } finally {lock.releaseLock();}
 }
 
-function greetingAdminPage_() {
+function greetingAdminPage_(season) {
   // Never use getEffectiveUser() here: public web apps execute as the owner.
   const email=String(Session.getActiveUser().getEmail()||'').toLowerCase();
   let content='<h1>관리자 계정 확인이 필요합니다</h1><p>운영자 Google 계정으로 로그인한 브라우저에서 다시 열어 주세요.</p>';
   if(email===GREETING_ADMIN) {
     const token=(Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,'');
     CacheService.getScriptCache().put('greeting-admin:'+token,GREETING_ADMIN,21600);
-    content='<h1>지평님, 안녕하세요.</h1><p>참가자 인사글을 수정·삭제하고, 기존 글에 수정 비밀번호를 지정하실 수 있습니다.</p><a rel="noreferrer" target="_blank" href="'+GREETING_SITE+'#admin='+token+'">관리자 화면 열기 →</a><p class="note">이 브라우저에서 최대 6시간 동안 관리하실 수 있습니다. 사용 후 사이트에서 관리자 나가기를 눌러 주세요.</p>';
+    content='<h1>지평님, 안녕하세요.</h1><p>참가자 인사글을 수정·삭제하고, 기존 글에 수정 비밀번호를 지정하실 수 있습니다.</p><a rel="noreferrer" target="_blank" href="'+greetingSite_(season)+'#admin='+token+'">관리자 화면 열기 →</a><p class="note">이 브라우저에서 최대 6시간 동안 관리하실 수 있습니다. 사용 후 사이트에서 관리자 나가기를 눌러 주세요.</p>';
   }
   return HtmlService.createHtmlOutput('<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>낭만북클럽 관리자 확인</title><style>body{max-width:580px;margin:12vh auto;padding:28px;background:#f6f3e9;color:#193d52;font-family:system-ui,sans-serif;line-height:1.9}h1{font-size:27px}a{display:inline-block;background:#193d52;color:white;padding:14px 22px;text-decoration:none;border-radius:6px}.note{font-size:13px;color:#66766d}</style></head><body>'+content+'</body></html>').setTitle('낭만북클럽 관리자 확인');
 }
