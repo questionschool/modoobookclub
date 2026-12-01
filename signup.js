@@ -1,11 +1,14 @@
 (() => {
   'use strict';
-  const form = document.querySelector('#season18-form');
+  const form = document.querySelector('form[data-signup-season], #season18-form');
   if (!form) return;
+  const season = form.dataset.signupSeason === '19' ? 19 : 18;
+  const bookTitle = form.dataset.bookTitle || '뉴런하우스';
+  const submitLabel = season === 19 ? '시즌 19 신청하고 인사 남기기' : '시즌 18 신청하고 인사 남기기 →';
   const endpoint = 'https://script.google.com/macros/s/AKfycbw1rjT7UzjWMMea5UdmD8AxwDLsVNjMH-bdnKLxlJNPaa15xTT80yZlRuTBEthoX3rIbA/exec';
   const status = document.querySelector('#signup-status');
   const button = document.querySelector('#signup-submit');
-  const board = document.querySelector('#season18-greetings');
+  const board = document.querySelector(`#season${season}-greetings`);
   const notice = document.querySelector('#greetings-notice');
   const adminLink = document.querySelector('#greetings-admin');
   const logout = document.querySelector('#greetings-logout');
@@ -34,7 +37,7 @@
   };
   function messageFor(data) { return errors[data.error] || '저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'; }
   async function post(payload) {
-    const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...payload, season: 18 }), signal: AbortSignal.timeout(30000) });
+    const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...payload, season }), signal: AbortSignal.timeout(30000) });
     if (!res.ok) throw new Error('unconfirmed');
     const data = await res.json();
     if (typeof data.ok !== 'boolean') throw new Error('unconfirmed');
@@ -47,7 +50,7 @@
     notice.textContent = active ? '관리자 모드입니다. 모든 인사글을 수정·삭제하고 수정 비밀번호를 지정할 수 있습니다.' : '';
     notice.className = active ? 'greeting-notice is-admin' : 'greeting-notice';
   }
-  adminLink.href = 'https://script.google.com/a/macros/questionschool.net/s/AKfycbwkHgX_KY0vr-5FRzGmkoXmaL_ybY5G_bM7vGX_nIElUw8DvXv79rguwVEi-xQZNT8ZYA/exec?action=admin';
+  adminLink.href = 'https://script.google.com/a/macros/questionschool.net/s/AKfycbwkHgX_KY0vr-5FRzGmkoXmaL_ybY5G_bM7vGX_nIElUw8DvXv79rguwVEi-xQZNT8ZYA/exec?action=admin' + (season === 19 ? '&season=19' : '');
   const fragment = new URLSearchParams(location.hash.slice(1));
   const incoming = fragment.get('admin');
   if (incoming) history.replaceState(null, '', location.pathname + location.search + '#greeting-title');
@@ -85,19 +88,22 @@
       }
       card.append(head);
       if (entry.intro) { const section = el('div', 'greeting-part', ''); section.append(el('p', 'greeting-label', '저를 소개합니다'), el('p', 'greeting-intro', String(entry.intro))); card.append(section); }
-      if (entry.message) { const section = el('div', 'greeting-part greeting-letter', ''); section.append(el('p', 'greeting-label', '『뉴런하우스』를 기다리며'), el('p', 'greeting-message', String(entry.message))); card.append(section); }
+      if (entry.message) { const section = el('div', 'greeting-part greeting-letter', ''); section.append(el('p', 'greeting-label', `『${bookTitle}』를 기다리며`), el('p', 'greeting-message', String(entry.message))); card.append(section); }
       board.append(card);
     });
   }
   async function readEntries() {
-    const res = await fetch(endpoint + '?action=list&season=18', { signal: AbortSignal.timeout(20000), cache: 'no-store' });
+    const res = await fetch(endpoint + `?action=list&season=${season}`, { signal: AbortSignal.timeout(20000), cache: 'no-store' });
     if (!res.ok) throw new Error('read-failed');
     const data = await res.json();
-    if (data.error || !Array.isArray(data.entries)) throw new Error('unexpected-response');
+    if (data.error || !Array.isArray(data.entries) || (season === 19 && data.season !== '19')) throw new Error('unexpected-response');
     return data.entries;
   }
   async function loadEntries() {
-    try { entries = await readEntries(); render(); }
+    try {
+      entries = await readEntries(); render();
+      if (season === 19 && !busy && !completed) button.disabled = false;
+    }
     catch { if (!entries.length) board.replaceChildren(el('p', 'small', '인사를 불러오지 못했습니다. 잠시 후 새로고침해 주세요. 작성 중인 내용은 그대로 유지됩니다.')); else notice.textContent = '목록을 새로 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'; }
   }
   function finish() {
@@ -114,7 +120,7 @@
     button.textContent = '접수 결과 다시 확인';
   }
   form.addEventListener('submit', async event => {
-    event.preventDefault(); if (busy || completed) return;
+    event.preventDefault(); if (busy || completed || button.disabled) return;
     if (!pending && !form.reportValidity()) return;
     busy = true; button.disabled = true; status.className = ''; status.textContent = '';
     if (pending) { button.textContent = '접수 확인 중…'; await confirmPending(); busy = false; button.disabled = completed; return; }
@@ -125,7 +131,7 @@
     try {
       const data = await post(payload);
       if (data.ok) finish();
-      else { pending = null; status.className = 'error'; status.textContent = messageFor(data); button.textContent = '시즌 18 신청하고 인사 남기기 →'; }
+      else { pending = null; status.className = 'error'; status.textContent = messageFor(data); button.textContent = submitLabel; }
     } catch { await confirmPending(); }
     finally { busy = false; button.disabled = completed; }
   });
