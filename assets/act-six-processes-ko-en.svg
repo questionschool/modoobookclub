@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="660" viewBox="0 0 860 660" role="img" aria-labelledby="title desc">
+<title id="title">수용전념치료(ACT)의 여섯 가지 핵심 과정 · The Six Core Processes of ACT</title>
+<desc id="desc">수용, 인지적 탈융합, 현재 순간에 머물기, 맥락으로서의 자기, 가치, 전념 행동이 함께 심리적 유연성을 기르는 과정을 한글과 영어로 설명합니다.</desc>
+<style>
+text{text-anchor:middle;fill:#172839}
+.ko{font-family:"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif}
+.en{font-family:Arial,sans-serif}
+.title{font-size:25px;font-weight:700}
+.term{font-size:19px;font-weight:700;fill:#365167}
+.detail{font-size:15.5px;fill:#435868}
+</style>
+<rect width="860" height="660" rx="20" fill="#f0f6fa"/>
+<text class="ko title" x="430" y="42" xml:lang="ko">수용전념치료의 여섯 가지 핵심 과정</text>
+<text class="en term" x="430" y="70" xml:lang="en">The Six Core Processes of ACT</text>
+<polygon fill="#ad6b12" points="381.0,240.1 479.0,240.1 468.0,259.2 392.0,259.2"/>
+<polygon fill="#b94c6f" points="479.0,240.1 528.0,325.0 506.0,325.0 468.0,259.2"/>
+<polygon fill="#73569b" points="528.0,325.0 479.0,409.9 468.0,390.8 506.0,325.0"/>
+<polygon fill="#2f708d" points="479.0,409.9 381.0,409.9 392.0,390.8 468.0,390.8"/>
+<polygon fill="#377651" points="381.0,409.9 332.0,325.0 354.0,325.0 392.0,390.8"/>
+<polygon fill="#827019" points="332.0,325.0 381.0,240.1 392.0,259.2 354.0,325.0"/>
+<text class="en" font-size="35" font-weight="700" x="430" y="313" xml:lang="en">ACT</text>
+<text class="ko" font-size="20" font-weight="700" x="430" y="340" xml:lang="ko">심리적 유연성</text>
+<text class="en" font-size="12" fill="#365167" x="430" y="361" xml:lang="en">Psychological Flexibility</text>
+<g transform="translate(430 110)"><text class="ko title" y="0" xml:lang="ko">수용</text><text class="en term" y="27" xml:lang="en">Acceptance</text><text class="ko detail" y="58" xml:lang="ko">불편한 생각과 감정에 자리를 내어 줍니다.</text><text class="en detail" y="79" xml:lang="en"><tspan x="0">Make room for difficult</tspan><tspan x="0" dy="20">thoughts and feelings.</tspan></text></g>
+<g transform="translate(690 230)"><text class="ko title" y="0" xml:lang="ko">인지적 탈융합</text><text class="en term" y="27" xml:lang="en">Cognitive Defusion</text><text class="ko detail" y="58" xml:lang="ko">생각에 휩쓸리지 않고 바라봅니다.</text><text class="en detail" y="79" xml:lang="en"><tspan x="0">Notice your thoughts without</tspan><tspan x="0" dy="20">being ruled by them.</tspan></text></g>
+<g transform="translate(690 422)"><text class="ko title" y="0" xml:lang="ko">현재 순간에 머물기</text><text class="en term" y="27" xml:lang="en">Being Present</text><text class="ko detail" y="58" xml:lang="ko">지금 여기에서 일어나는 일에 주의를 둡니다.</text><text class="en detail" y="79" xml:lang="en"><tspan x="0">Bring your attention to</tspan><tspan x="0" dy="20">the here and now.</tspan></text></g>
+<g transform="translate(430 537)"><text class="ko title" y="0" xml:lang="ko">맥락으로서의 자기</text><text class="en term" y="27" xml:lang="en">Self as Context</text><text class="ko detail" y="58" xml:lang="ko">생각과 감정을 알아차리는 관점에 섭니다.</text><text class="en detail" y="79" xml:lang="en"><tspan x="0">Take the perspective from which you</tspan><tspan x="0" dy="20">can notice thoughts and feelings.</tspan></text></g>
+<g transform="translate(170 422)"><text class="ko title" y="0" xml:lang="ko">가치</text><text class="en term" y="27" xml:lang="en">Values</text><text class="ko detail" y="58" xml:lang="ko">내게 진정으로 중요한 것을 발견합니다.</text><text class="en detail" y="79" xml:lang="en"><tspan x="0">Discover what really</tspan><tspan x="0" dy="20">matters to you.</tspan></text></g>
+<g transform="translate(170 230)"><text class="ko title" y="0" xml:lang="ko">전념 행동</text><text class="en term" y="27" xml:lang="en">Committed Action</text><text class="ko detail" y="58" xml:lang="ko">중요하게 여기는 방향으로 한 걸음 내딛습니다.</text><text class="en detail" y="79" xml:lang="en"><tspan x="0">Take action in the direction</tspan><tspan x="0" dy="20">of what matters to you.</tspan></text></g>
+</svg>
