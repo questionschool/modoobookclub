@@ -11,7 +11,7 @@ function setDefaultRecordDate() {
 }
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;}
 const api=journal18Api;
-function setMembers(next){members=[...next].sort((a,b)=>a.localeCompare(b,'ko'));const selected=$('alias').value;$('alias').replaceChildren(new Option('별칭 선택',''));for(const name of members)$('alias').append(new Option(name,name));$('alias').value=selected;$('member-count').textContent=members.length;}
+function setMembers(next){members=[...next].sort((a,b)=>a.localeCompare(b,'ko'));const selected=$('alias').value;$('alias').replaceChildren(new Option('별칭 선택',''));for(const name of members)$('alias').append(new Option(name,name));$('alias').value=selected;}
 function choose(name){filter=name;const url=new URL(location.href);if(name)url.searchParams.set('alias',name);else url.searchParams.delete('alias');history.replaceState(null,'',url);render();}
 function reset(){editing=null;pendingId=null;$('quote').value='';$('mind').value='';$('page').value='';setDefaultRecordDate();$('save').textContent='기록 남기기 ↗';$('cancel').hidden=true;}
 function render(){
