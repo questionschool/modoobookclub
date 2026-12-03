@@ -24,3 +24,26 @@ assert.equal(api('records','PUT',{...d,revision:1},'x'.repeat(40)).status,403);a
 admin=api('admin/login','POST',{password:'test'}).adminToken;const at={date:'2026-11-02',revision:0,present:['지평'],page_start:5,page_end:29,note:'private'};assert.ok(api('attendance','POST',at).ok);assert.equal(api('attendance/all').records[0].page_count,25);assert.equal(api('attendance','POST',at).status,409);assert.equal(api('attendance','POST',{...at,date:'2026-11-03'}).status,400);assert.equal(api('attendance','POST',{...at,revision:1,page_start:50}).status,400);api('admin/logout','POST');assert.equal(api('attendance/all').status,401);console.log('PASS: journal CRUD, ownership, retries, conflict, formula escaping, login/logout, private attendance, page count, season/future dates');
 
 console.log('PASS: shared likes, retries, unlike, visitor isolation, validation, deleted entries, revision preservation');
+
+let seoulToday = '2026-12-04';
+ctx.Utilities.formatDate = (_, zone, format) => {
+  assert.equal(zone, 'Asia/Seoul');
+  assert.equal(format, 'yyyy-MM-dd');
+  return seoulToday;
+};
+const decemberEntry = {...d, id: crypto.randomUUID(), date: '2026-12-01'};
+assert.equal(api('records', 'POST', decemberEntry).entry.date, '2026-12-01');
+const edit = {...decemberEntry, revision: 1, date: seoulToday};
+assert.equal(api('records', 'PUT', edit).entry.date, '2026-12-04');
+assert.equal(api('records').entries.find(e => e.id === edit.id).date, '2026-12-04');
+for (const date of ['2026-12-05', '2026-11-31', '2026-12-00', '2026-11-01']) {
+  assert.equal(api('records', 'POST', {...d, id: crypto.randomUUID(), date}).status, 400);
+}
+seoulToday = '2027-01-01';
+for (const date of ['2026-11-30', '2026-12-31']) {
+  assert.equal(api('records', 'POST', {...d, id: crypto.randomUUID(), date}).entry.date, date);
+}
+assert.equal(api('records', 'POST', {...d, id: crypto.randomUUID(), date: seoulToday}).status, 400);
+admin = api('admin/login', 'POST', {password: 'test'}).adminToken;
+assert.equal(api('attendance', 'POST', {...at, date: '2026-12-01'}).status, 400);
+console.log('PASS: December journal create, edit, reload, calendar bounds and separate attendance dates');

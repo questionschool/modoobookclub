@@ -4,7 +4,17 @@ function j18Hash(s) { return Utilities.computeDigest(Utilities.DigestAlgorithm.S
 function j18Fail(message,status){var e=new Error(message);e.status=status||400;throw e;}
 function j18Rows(name){var s=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);if(!s)j18Fail('저장소 설정을 확인해 줘.',503);var v=s.getDataRange().getDisplayValues(),h=v.shift();return {sheet:s,headers:h,rows:v.map(function(r,i){var o={_row:i+2};h.forEach(function(k,n){o[k]=r[n];});return o;})};}
 function j18Write(table,obj,row){var values=table.headers.map(function(k){var v=obj[k];if(v===null||v===undefined)return '';v=String(v);return /^[=+@-]/.test(v)?"'"+v:v;});var range=table.sheet.getRange(row||table.sheet.getLastRow()+1,1,1,values.length);range.setNumberFormat('@');range.setValues([values]);SpreadsheetApp.flush();}
-function j18Date(s,writing){if(!/^2026-11-\d{2}$/.test(s)||s<'2026-11-02'||s>'2026-11-30')j18Fail('시즌 기록은 11월 2일부터 30일까지 남길 수 있어.');if(writing&&s>Utilities.formatDate(new Date(),'Asia/Seoul','yyyy-MM-dd'))j18Fail('아직 시작하지 않은 날짜야. 해당 날짜부터 기록할 수 있어.');return s;}
+function j18Date(s, writing, journal) {
+  var end = journal ? '2026-12-31' : '2026-11-30';
+  var date = new Date(s + 'T00:00:00Z');
+  if (isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== s || s < '2026-11-02' || s > end) {
+    j18Fail(journal ? '독서 기록은 11월 2일부터 12월 31일까지 남길 수 있어.' : '출석 날짜는 11월 2일부터 30일까지야.');
+  }
+  if (writing && s > Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')) {
+    j18Fail('아직 시작하지 않은 날짜야. 해당 날짜부터 기록할 수 있어.');
+  }
+  return s;
+}
 function j18Text(v,max){var s=String(v||'').trim();if(s.length>max)j18Fail('입력한 내용이 너무 길어.');return s;}
 function j18Handle(b){
  var lock=LockService.getScriptLock();if(!lock.tryLock(15000))return jsonResponse({ok:false,error:'잠시 뒤 다시 저장해 줘.',status:503});
@@ -44,6 +54,6 @@ function j18Dispatch(b){
  if(existing){if(!admin&&existing.owner_hash!==owner)j18Fail('이 기록을 남긴 브라우저에서 수정할 수 있어.',403);if(method==='POST'){if(existing.deleted==='1')j18Fail('삭제된 기록이야.',409);return {entry:publicRow(existing)};}if(existing.deleted==='1'||Number(d.revision)!==Number(existing.revision))j18Fail('기록이 바뀌었어. 새로 불러온 뒤 다시 시도해 줘.',409);}else if(method!=='POST')j18Fail('기록을 찾지 못했어.',404);
  if(method==='DELETE'){existing.deleted='1';existing.revision=Number(existing.revision)+1;j18Write(jt,existing,existing._row);return {deleted:true};}
  if(method!=='POST'&&method!=='PUT')j18Fail('지원하지 않는 요청이야.');
- var item={id:id,date:j18Date(String(d.date||''),true),alias:j18Text(d.alias,24),quote:j18Text(d.quote,10000),mind:j18Text(d.mind,10000),page:j18Text(d.page,40),created:existing?existing.created:now,owner_hash:existing?existing.owner_hash:owner,revision:existing?Number(existing.revision)+1:1,deleted:'0'};
+ var item={id:id,date:j18Date(String(d.date||''),true,true),alias:j18Text(d.alias,24),quote:j18Text(d.quote,10000),mind:j18Text(d.mind,10000),page:j18Text(d.page,40),created:existing?existing.created:now,owner_hash:existing?existing.owner_hash:owner,revision:existing?Number(existing.revision)+1:1,deleted:'0'};
  if(members.indexOf(item.alias)<0)j18Fail('별칭을 먼저 선택해 줘.');if(!item.quote&&!item.mind)j18Fail('문장이나 마음 중 하나를 남겨 줘.');j18Write(jt,item,existing&&existing._row);return {entry:publicRow(item)};
 }

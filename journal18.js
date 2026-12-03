@@ -4,11 +4,16 @@ let members=[],entries=[],editing=null,pendingId=null,filter=new URLSearchParams
 const pendingLikes=new Map();
 let likesVersion=0;
 function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+function setDefaultRecordDate() {
+ const field = $('date');
+ const current = today();
+ field.value = current < field.min ? field.min : current > field.max ? field.max : current;
+}
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;}
 const api=journal18Api;
 function setMembers(next){members=[...next].sort((a,b)=>a.localeCompare(b,'ko'));const selected=$('alias').value;$('alias').replaceChildren(new Option('별칭 선택',''));for(const name of members)$('alias').append(new Option(name,name));$('alias').value=selected;$('member-count').textContent=members.length;}
 function choose(name){filter=name;const url=new URL(location.href);if(name)url.searchParams.set('alias',name);else url.searchParams.delete('alias');history.replaceState(null,'',url);render();}
-function reset(){editing=null;pendingId=null;$('quote').value='';$('mind').value='';$('page').value='';$('date').value=today()<'2026-11-02'?'2026-11-02':today();$('save').textContent='기록 남기기 ↗';$('cancel').hidden=true;}
+function reset(){editing=null;pendingId=null;$('quote').value='';$('mind').value='';$('page').value='';setDefaultRecordDate();$('save').textContent='기록 남기기 ↗';$('cancel').hidden=true;}
 function render(){
  $('filters').replaceChildren();for(const name of ['',...members]){const b=el('button',name||'모두');b.type='button';b.setAttribute('aria-pressed',String(filter===name));b.onclick=()=>choose(name);$('filters').append(b);}
  $('journal-title').textContent=filter?filter+'의 기록':'차곡차곡, 모두의 기록';
@@ -36,7 +41,7 @@ function likeButton(entry){
 }
 function likeStatus(){let status=$('like-status');if(!status){status=el('p','','like-status');status.id='like-status';status.setAttribute('role','status');$('entries').before(status);}return status;}
 async function load(){if(pendingLikes.size)return false;const version=likesVersion;try{const data=await api('records');if(pendingLikes.size||version!==likesVersion)return false;setMembers(data.members);entries=data.entries;render();return true;}catch(e){$('count').textContent='기록을 불러오지 못했어.';$('status').textContent=e.message;return false;}}
-$('date').value=today()<'2026-11-02'?'2026-11-02':today();
+setDefaultRecordDate();
 $('entry-form').onsubmit=async e=>{e.preventDefault();if(busy)return;const quote=$('quote').value.trim(),mind=$('mind').value.trim();if(!quote&&!mind){$('status').textContent='문장이나 마음 중 하나를 남겨 줘.';$('mind').focus();return;}if(!pendingId)pendingId=crypto.randomUUID();const item={id:editing?.id||pendingId,revision:editing?.revision,alias:$('alias').value,date:$('date').value,quote,mind,page:$('page').value.trim()};busy=true;const fields=[...$('entry-form').querySelectorAll('input,textarea,select,button')];fields.forEach(x=>x.disabled=true);$('status').textContent='기록을 저장하고 있어…';try{await api('records',editing?'PUT':'POST',item);reset();try{localStorage.setItem(legacyKey+'-alias',item.alias);}catch{}if(filter&&filter!==item.alias)filter=item.alias;const loaded=await load();$('status').textContent=loaded?'모두의 기록장에 남겼어. 함께 읽을 수 있어.':'기록은 저장됐어. 목록은 새 기록 불러오기로 확인해 줘.';}catch(err){$('status').textContent=err.message;}finally{busy=false;fields.forEach(x=>x.disabled=false);}};
 $('cancel').onclick=()=>{reset();$('status').textContent='수정을 취소했어.';};$('sort').onchange=render;$('reload').onclick=load;
 $('add-alias').onclick=()=>{$('alias-dialog').showModal();$('new-alias').focus();};$('close-alias').onclick=()=>$('alias-dialog').close();
