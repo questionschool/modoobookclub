@@ -1,0 +1,110 @@
+:root {
+  --ink: #252a35; --muted: #596269; --red: #9f302d; --line: #d6d2c8;
+  --paper: #faf9f5; --serif: "Gowun Batang","AppleMyungjo",Georgia,serif;
+  font-family: "Noto Sans KR","Apple SD Gothic Neo",sans-serif; color: var(--ink);
+  background: var(--paper); line-height: 1.65; word-break: keep-all;
+}
+* { box-sizing: border-box }
+body, figure, h1, h2, h3, p, blockquote { margin: 0 }
+a { color: inherit; text-underline-offset: .25em }
+button, input, textarea, select { font: inherit; color: inherit }
+button, select { cursor: pointer }
+button { background: transparent; border: 1px solid var(--line); border-radius: 5px; padding: .45rem .85rem }
+button:disabled { opacity: .6; cursor: wait }
+:focus-visible { outline: 3px solid #a54139; outline-offset: 4px }
+[hidden] { display: none !important }
+.wrap { width: min(1110px,calc(100% - 80px)); margin-inline: auto }
+.skip { position: absolute; top: -80px; background: white; padding: .5rem; z-index: 4 }
+.skip:focus { top: 0 }
+header { background: #fffefa; border-bottom: 1px solid var(--line) }
+.nav, nav, .brand, .actions, footer, .list-head, .controls, .form-actions, .entry-meta, .entry-actions { display: flex; align-items: center; gap: 1rem }
+.nav { justify-content: space-between; min-height: 72px }
+.brand { gap: .6rem; font-weight: 700; line-height: 1.3; text-decoration: none }
+.brand > span:first-child { width: 38px; height: 38px; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font: 700 1.08rem var(--serif) }
+.brand small { display: block; color: var(--muted); font-size: .65rem }
+nav { gap: 1.5rem; font-size: .88rem }
+nav a, footer a { text-decoration: none }
+nav a:hover, footer a:hover { text-decoration: underline }
+.hero { overflow: hidden; border-bottom: 1px solid var(--line); background: linear-gradient(105deg,#f7f3e9 5%,#f2f0e8 53%,#e7edef) }
+.hero-inner { min-height: 480px; padding-block: clamp(2.8rem,6vw,5.2rem); display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 4rem }
+.kicker { display: flex; align-items: center; gap: .55rem; color: var(--red); font-weight: 700; font-size: .79rem; letter-spacing: .12em }
+.kicker span { display: block; width: 27px; border-top: 2px solid currentColor }
+h1, h2, h3 { font-family: var(--serif); letter-spacing: -.065em }
+h1 { font-size: clamp(3.2rem,5.7vw,5.15rem); line-height: 1.17; margin: .85rem 0 1rem }
+h1 em { font-style: normal; color: var(--red) }
+.intro, .section-copy p, #count { color: var(--muted) }
+.intro { line-height: 1.85 }
+.actions { flex-wrap: wrap; margin-top: 1.55rem; gap: 1.45rem; font-size: .92rem }
+.primary { display: inline-flex; align-items: center; justify-content: center; gap: 1.15rem; min-height: 46px; color: white; background: var(--red); border: none; border-radius: 5px; padding: .7rem 1.25rem; text-decoration: none; font-weight: 600 }
+.primary:hover { background: #822521 }
+.text-link, .plain { font-weight: 600; text-decoration: underline; text-underline-offset: .25em }
+.plain { border: none; padding: .5rem 0; font-size: .88rem }
+.book-scene { justify-self: center; width: min(100%,310px); text-align: center }
+.scene-mat { position: relative; display: grid; place-items: center; padding: .8rem 1.6rem }
+.scene-mat::before { content: ""; position: absolute; width: 86%; height: 76%; bottom: 4%; transform: rotate(8deg); background: repeating-linear-gradient(to bottom,#faf8f0 0px,#faf8f0 19px,#d9ded8 20px); border: 1px solid #d2d3c9; box-shadow: 4px 7px 14px #26354317 }
+.book { width: 78%; transform: rotate(-7deg); box-shadow: 3px 1px 0 #d6d1c4, 5px 2px 0 #eeece3, 13px 16px 20px #343e482d; line-height: 0 }
+.book img { width: 100%; height: auto }
+figcaption { color: var(--muted); font-size: .8rem; margin-top: 1rem }
+figcaption i { padding: 0 .35rem }
+.writing { display: grid; grid-template-columns: 1fr 1.8fr; gap: 4rem; padding-block: 4.3rem }
+h2 { font-size: clamp(2.1rem,3.7vw,3.1rem); line-height: 1.35 }
+.section-copy p { margin-top: .8rem }
+.section-copy .notice { border-left: 2px solid #c39886; padding-left: .8rem; margin-top: 1.8rem; font-size: .84rem }
+form { background: #fffefb; border: 1px solid var(--line); border-radius: 8px; padding: clamp(1.15rem,3vw,2rem) }
+form label, .pair label { display: block; font-weight: 600; font-size: .88rem }
+input, select, textarea { border: 1px solid #b9beb9; border-radius: 4px; background: #fff; padding: .62rem .72rem; font-size: 1rem; min-width: 0; line-height: 1.5 }
+textarea { width: 100%; resize: vertical; display: block; margin-top: .4rem }
+::placeholder { color: #717674 }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.1rem }
+.pair input { display: block; margin-top: .4rem; width: 100% }
+label.page { display: flex; align-items: center; gap: .5rem; margin: .6rem 0 1.1rem; color: var(--muted); font-weight: 400 }
+.page input { width: 7.2rem; padding: .38rem .55rem; font-size: .87rem }
+.form-actions { margin-top: 1.1rem; flex-wrap: wrap; justify-content: flex-end }
+#form-status { flex: 1 1 8rem; font-size: .88rem; color: var(--red) }
+.archive { background: #efeee8; border-block: 1px solid var(--line); padding-block: 3.6rem 4.25rem }
+.list-head { justify-content: space-between; align-items: end }
+#count { font-size: .88rem; margin-top: .3rem }
+.controls { flex-wrap: wrap; border-block: 1px solid var(--line); margin: 1.25rem 0; padding: .7rem 0; font-size: .84rem }
+.controls label { display: flex; align-items: center; gap: .5rem }
+.controls select { font-size: .85rem; max-width: 15rem; padding: .38rem .5rem }
+.controls button { margin-left: auto }
+#list-status { color: var(--red); font-size: .87rem }
+#list-status:not(:empty) { margin-bottom: 1rem }
+#entries { display: grid; gap: 1rem }
+.empty, .entry { background: #fffefb; border: 1px solid var(--line); border-radius: 6px; padding: clamp(1.2rem,3vw,2.25rem); overflow-wrap: anywhere }
+.empty { text-align: center; padding-block: 2.6rem }
+.empty p { margin: .5rem 0 1rem; color: var(--muted) }
+.entry-meta { justify-content: space-between; font-size: .9rem }
+.entry-meta button { font-weight: 700; color: var(--red); border: 0; padding: 0 }
+.entry-meta time, .entry cite { color: var(--muted); font-size: .83rem; font-style: normal }
+.entry blockquote { border-left: 2px solid #b97869; padding-left: 1rem; margin-top: 1.3rem; font: 700 1.25rem/1.8 var(--serif); white-space: pre-wrap }
+.entry cite { display: block; margin: .45rem 0 0 1rem }
+.entry p { margin-top: 1rem; line-height: 1.9; white-space: pre-wrap }
+.entry-actions { flex-wrap: wrap; gap: .5rem; border-top: 1px solid #e6e2d7; margin-top: 1.3rem; padding-top: .85rem; font-size: .82rem }
+.entry-actions [aria-pressed="true"] { color: var(--red); border-color: var(--red) }
+footer { flex-wrap: wrap; padding-block: 1.6rem; font-size: .84rem; color: var(--muted) }
+footer span { margin-right: auto }
+@media(max-width:720px) {
+  .wrap { width: calc(100% - 36px) }
+  .hero-inner { grid-template-columns: 1fr auto; gap: 1rem; min-height: 0 }
+  .book-scene { width: 145px }
+  .scene-mat { padding: .4rem }
+  .writing { grid-template-columns: 1fr; gap: 1.25rem; padding-block: 2.6rem }
+  .section-copy p br { display: none }
+  .section-copy .notice { margin-top: .6rem }
+}
+@media(max-width:520px) {
+  .nav { min-height: 63px } nav { gap: .65rem; font-size: .77rem }
+  .brand { font-size: .9rem } .brand > span:first-child { width: 30px; height: 30px }
+  .hero-inner { display: block; position: relative; padding-block: 2.35rem 2rem }
+  .hero-copy { position: relative; z-index: 1 }
+  h1 { font-size: clamp(2.3rem,8.1vw,2.85rem); margin: 1rem 0 1.75rem }
+  .book-scene { position: absolute; right: 2px; top: 3.5rem; width: 22%; max-width: 92px }
+  .book-scene figcaption { display: none }
+  .kicker { font-size: .68rem } .intro { font-size: .9rem }
+  .actions { gap: .9rem; font-size: .84rem }
+  .writing { padding-top: 2rem } .archive { padding-block: 2.5rem }
+  .pair { gap: .6rem; grid-template-columns: minmax(0,1fr) minmax(0,1fr) }
+  .controls { gap: .6rem } .controls label { gap: .3rem } .controls select { max-width: 8rem }
+  .controls button { margin-left: 0 } footer { gap: .6rem } footer span { width: 100% }
+}
