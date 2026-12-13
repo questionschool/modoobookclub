@@ -28,9 +28,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="journal19.css">
+  <link rel="stylesheet" href="journal19.css?v=20261214-roster">
   <script defer src="journal18-image.js?v=19"></script>
-  <script defer src="journal19.js"></script>
+  <script defer src="journal19.js?v=20261214-roster"></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -52,7 +52,11 @@
     <div class="section-copy"><h2 id="write-title">오늘의 기록</h2><p>책 속 문장과 나의 마음 중<br>하나만 남겨도 좋아.</p><p class="notice">별칭과 글은 누구나 읽을 수 있어.<br>편하게 나누고 싶은 만큼만 써 줘.</p></div>
     <form id="form">
       <div class="pair">
-        <label>나의 별칭<input id="alias" list="aliases" autocomplete="off" maxlength="30" placeholder="별칭 입력 또는 선택" required></label><datalist id="aliases"></datalist>
+        <div>
+          <label for="alias">나의 별칭</label>
+          <select id="alias" required></select>
+          <input id="custom-alias" aria-label="별칭 직접 입력" autocomplete="off" maxlength="30" placeholder="별칭 직접 입력" hidden>
+        </div>
         <label>기록 날짜<input id="date" type="date" required></label>
       </div>
       <label for="quote">담아두고 싶은 문장</label><textarea id="quote" rows="3" maxlength="5000" placeholder="다시 읽고 싶은 문장을 옮겨 봐."></textarea>

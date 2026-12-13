@@ -4,6 +4,14 @@ const endpoint = 'https://script.google.com/macros/s/AKfycbyN5Gzjrzvf_hnewWGnFde
 const byId = id => document.getElementById(id);
 const fields = ['alias', 'date', 'quote', 'mind', 'page'];
 const book = {title: '행동으로 사랑하라', author: '러스 해리스', color: '#91332f'};
+const participants = [
+  '농담', '농부', '레고랜드', '만만', '목마가렛', '밝은열정', '보나',
+  '연경', '예뻐라', '옥돌', '온봄', '자연', '젬마', '지평'
+];
+const aliasSelect = byId('alias');
+const customAlias = byId('custom-alias');
+// Saved aliases are trimmed, so a single space cannot clash with a real name.
+const customOption = new Option('직접 입력', ' ');
 const initialFilter = new URLSearchParams(location.search).get('alias') || '';
 let filter = initialFilter;
 let entries = [];
@@ -71,8 +79,30 @@ function button(text, action) {
 
 function likeStatus() { return byId('list-status'); }
 
+function updateAliases(selected = aliasSelect.value) {
+  const aliases = new Set(participants);
+  const recorded = new Set(entries.map(entry => entry.alias));
+  for (const alias of [...recorded].sort((a, b) => a.localeCompare(b, 'ko'))) aliases.add(alias);
+
+  const choices = [...aliases].map(alias => new Option(alias, alias));
+  if (selected && selected !== customOption.value && !aliases.has(selected)) choices.push(new Option(selected, selected));
+  aliasSelect.replaceChildren(new Option('별칭 선택', ''), ...choices, customOption);
+  aliasSelect.value = selected;
+
+  if (filter) aliases.add(filter);
+  byId('filter').replaceChildren(new Option('모두', ''), ...[...aliases].map(alias => new Option(alias, alias)));
+  byId('filter').value = filter;
+}
+
+aliasSelect.onchange = () => {
+  customAlias.hidden = !customOption.selected;
+  customAlias.required = customOption.selected;
+  if (customOption.selected) customAlias.focus();
+};
+
 function setFilter(value) {
   filter = value;
+  byId('filter').value = filter;
   const url = new URL(location.href);
   if (value) url.searchParams.set('alias', value);
   else url.searchParams.delete('alias');
@@ -93,6 +123,8 @@ function edit(entry) {
   if (saving) return;
   editing = entry;
   for (const name of fields) byId(name).value = entry[name];
+  customAlias.hidden = true;
+  customAlias.required = false;
   byId('save').textContent = '수정 저장';
   byId('cancel').hidden = false;
   byId('form-status').textContent = '이 글을 수정하고 있어.';
@@ -120,6 +152,7 @@ async function removeEntry(entry) {
     await api('records', 'DELETE', {id: entry.id, revision: entry.revision});
     ++loadVersion;
     entries = entries.filter(item => item.id !== entry.id);
+    updateAliases();
     if (editing?.id === entry.id) resetForm();
     likeStatus().textContent = '기록을 삭제했어.';
   });
@@ -185,11 +218,6 @@ function selectedEntries() {
 
 function render() {
   if (!loaded) return;
-  const aliases = [...new Set(entries.map(entry => entry.alias))].sort((a,b) => a.localeCompare(b, 'ko'));
-  byId('aliases').replaceChildren(...aliases.map(alias => new Option(alias, alias)));
-  if (filter && !aliases.includes(filter)) aliases.push(filter);
-  byId('filter').replaceChildren(new Option('모두', ''), ...aliases.map(alias => new Option(alias, alias)));
-  byId('filter').value = filter;
   const list = selectedEntries();
   byId('count').textContent = (filter ? filter + '의 기록 ' : '전체 기록 ') + list.length + '개';
   byId('export').disabled = !list.length;
@@ -211,6 +239,7 @@ async function load() {
     const result = await api();
     if (version !== loadVersion) return false;
     entries = result.entries;
+    updateAliases();
     loaded = true;
     render();
     return true;
@@ -227,9 +256,11 @@ byId('form').onsubmit = async event => {
   event.preventDefault();
   if (saving) return;
   const item = Object.fromEntries(fields.map(name => [name, byId(name).value.trim()]));
+  if (customOption.selected) item.alias = customAlias.value.trim();
   if (!item.alias || (!item.quote && !item.mind)) {
     byId('form-status').textContent = '별칭과 문장 또는 마음 한 줄을 남겨 줘.';
-    byId(!item.alias ? 'alias' : 'mind').focus();
+    if (!item.alias) (customOption.selected ? customAlias : aliasSelect).focus();
+    else byId('mind').focus();
     return;
   }
   pendingId ||= crypto.randomUUID();
@@ -291,7 +322,9 @@ byId('export').onclick = () => {
 };
 byId('export').disabled = true;
 resetForm();
-try { byId('alias').value = localStorage.getItem('journal19-alias') || ''; } catch {}
+let savedAlias = '';
+try { savedAlias = localStorage.getItem('journal19-alias') || ''; } catch {}
+updateAliases(savedAlias);
 load();
 window.addEventListener('pageshow', event => { if (event.persisted) load(); });
 document.addEventListener('visibilitychange', () => {
