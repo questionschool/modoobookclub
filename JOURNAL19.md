@@ -28,4 +28,4 @@ if (String((e.parameter || {}).season) === '19') return j19Handle({path:'records
 
 ## 공식 사이트 반영
 
-GitHub 브랜치 `season-19-journal`에서 검토한다. 나중에 사이트에 공개할 때 Pages 원본 브랜치에 반영하면 시즌 19 안내 페이지의 ‘모두의 기록장’ 링크로 들어갈 수 있다.
+북클럽 홈의 ‘시즌 19 기록장’ 또는 시즌 19 안내 페이지의 ‘모두의 기록장’을 누르면 열린다. [공식 기록장 열기](https://bookclub.questionschool.net/journal_19.html)
