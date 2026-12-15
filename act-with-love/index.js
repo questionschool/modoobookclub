@@ -29,18 +29,31 @@ dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 filter();
 
 const clips=$$('audio');
+const clock=seconds=>[Math.floor(seconds/60),Math.floor(seconds%60)].map(n=>String(n).padStart(2,'0')).join(':');
+const cancelSeek=new WeakMap();
 clips.forEach(clip=>{
  const root=clip.closest('.listen'),panel=root.querySelector('details'),lines=[...panel.querySelectorAll('.utterance')];
+ const article=clip.closest('article'),picker=root.querySelector('.voice-switch');
  const toggle=panel.querySelector('.stop');
- const state=()=>{toggle.textContent=clip.paused?(clip.currentTime?'계속 듣기':'재생'):'일시 정지'};
- const start=()=>clip.play().catch(()=>{toggle.textContent='다시 듣기'});
- clip.addEventListener('play',()=>{for(const other of clips)if(clip!==other&&!other.paused)other.pause();state()});
+ let url=clip.src,pending=null,current;
+ const cache=new Map();
+ const state=()=>{toggle.textContent=pending?'불러오는 중':clip.paused?(clip.currentTime?'계속 듣기':'재생'):'일시 정지'};
+ const start=()=>clip.play().catch(error=>{if(error.name!=='AbortError')toggle.textContent='다시 듣기'});
+ const stopSeek=()=>{pending=null;state()};
+ cancelSeek.set(clip,stopSeek);
+ clip.addEventListener('play',()=>{
+  for(const other of clips)if(clip!==other){
+   cancelSeek.get(other)?.();
+   if(!other.paused)other.pause();
+  }
+  state();
+ });
  clip.addEventListener('pause',state);
- toggle.onclick=()=>clip.paused?start():clip.pause();state();
- let current;
+ toggle.onclick=()=>pending?stopSeek():clip.paused?start():clip.pause();state();
+ const lineIndex=()=>pending?.index??lines.findLastIndex(row=>Number(row.firstElementChild.dataset.at)<=clip.currentTime+.08);
  const mark=()=>{
   if(!panel.open)return;
-  const line=lines.findLast(row=>Number(row.firstElementChild.dataset.at)<=clip.currentTime+.08);
+  const line=lines[lineIndex()];
   if(line===current)return;
   if(current)current.classList.remove('now');
   if(line)line.classList.add('now');
@@ -49,27 +62,67 @@ clips.forEach(clip=>{
  panel.ontoggle=mark;
  clip.addEventListener('timeupdate',mark);
  clip.addEventListener('seeked',mark);
- // A full response without byte ranges cannot be sought reliably in every browser.
- const url=clip.src;
- let cached=null, playID=0;
- panel.addEventListener('click',async e=>{
-  const stamp=e.target.closest('button[data-at]');
-  if(!stamp)return;
-  const at=Number(stamp.dataset.at), request=++playID;
-  if(!clip.src.startsWith('blob:')&&(!clip.seekable.length||clip.seekable.end(0)<at)){
+ async function jump(index,play){
+  const at=Number(lines[index].firstElementChild.dataset.at);
+  const request=pending={index,play},src=url;
+  // Keep a separate seekable copy for each voice on servers without range support.
+  if(at>0&&!clip.src.startsWith('blob:')&&(!clip.seekable.length||clip.seekable.end(0)<at)){
    clip.pause();
-   toggle.textContent='불러오는 중';
+   state();
    try{
-    cached??=fetch(url).then(r=>{if(!r.ok)throw new Error();return r.blob()}).then(data=>URL.createObjectURL(data));
-    const objectURL=await cached;
-    if(request!==playID||clip.closest('article').hidden){state();return}
+    if(!cache.has(src))cache.set(src,fetch(src).then(r=>{if(!r.ok)throw new Error();return r.blob()}).then(data=>URL.createObjectURL(data)));
+    const objectURL=await cache.get(src);
+    if(request!==pending)return;
+    if(article.hidden){stopSeek();return}
     if(clip.src!==objectURL)clip.src=objectURL;
-   }catch{cached=null}
+   }catch{
+    cache.delete(src);
+    if(request!==pending)return;
+    stopSeek();toggle.textContent='다시 듣기';return;
+   }
   }
+  pending=null;
   clip.currentTime=at;
-  start();
-  mark();
+  if(play)start();
+  mark();state();
+ }
+ panel.addEventListener('click',e=>{
+  const stamp=e.target.closest('button[data-at]');
+  if(stamp)jump(lines.indexOf(stamp.parentElement),true);
  });
+ if(picker){
+  const choices=[...picker.querySelectorAll('[data-voice]')],download=article.querySelector('.dl');
+  const key='act-with-love:'+article.id+':voice';
+  function choose(button){
+   if(button.getAttribute('aria-pressed')==='true')return;
+   const index=clip.ended?0:Math.max(0,lineIndex()),play=pending?.play??!clip.paused;
+   pending=null;
+   clip.pause();
+   const {voice,label,url:path,starts,download:filename}=button.dataset;
+   for(const choice of choices)choice.setAttribute('aria-pressed',String(choice===button));
+   url=new URL(path,document.baseURI).href;
+   clip.src=path;
+   clip.setAttribute('aria-label',picker.dataset.title+' '+label);
+   download.href=path;download.download=filename;
+   download.firstChild.textContent=label+' MP3';
+   download.setAttribute('aria-label',filename+' 다운로드');
+   JSON.parse(starts).forEach((time,i)=>{
+    const stamp=lines[i].firstElementChild;
+    stamp.dataset.at=Math.max(0,time-Number(picker.dataset.lead)).toFixed(2);
+    stamp.textContent=clock(time);
+    stamp.setAttribute('aria-label',clock(time)+'부터 '+label+'로 재생');
+   });
+   try{localStorage.setItem(key,voice)}catch{}
+   if(index||play)jump(index,play);
+   else{mark();state()}
+  }
+  choices.forEach(button=>button.onclick=()=>choose(button));
+  try{
+   const saved=localStorage.getItem(key);
+   const button=choices.find(b=>b.dataset.voice===saved);
+   if(button)choose(button);
+  }catch{}
+ }
  panel.querySelector('.fold').onclick=()=>{
   panel.open=false;
   const summary=panel.querySelector('summary');

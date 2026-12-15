@@ -22,6 +22,26 @@ article{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px 17px}
 @media(max-width:850px){article{grid-template-columns:minmax(0,1fr) auto}.listen{grid-column:1/-1}.select select{width:145px}.search input{width:0}.audio-line{flex-wrap:wrap;gap:4px}.listen audio{max-width:100%;width:100%}.episode{font-size:13px}.audio-line span{margin-left:3px}.tabs{gap:8px}}
 @media(max-width:640px){article{grid-template-columns:33px minmax(0,1fr);column-gap:12px;row-gap:9px}.edition{font-size:12.5px;display:block;margin-top:16px}.edition b{margin-right:8px}.select select{width:117px}.listen{grid-column:1/-1}.listen summary{min-height:39px}.actions{flex-wrap:wrap;justify-content:flex-start;gap:8px;align-items:start}.actions .dl,.actions .external{padding:0 12px}.script-header{padding:10px;font-size:12px}.script-header small{font-size:11px}.utterance{font-size:15.5px;grid-template-columns:46px minmax(0,1fr);gap:10px}.stamp{font-size:12px}.english{font-size:13.5px}.compare{font-size:13.5px}.pagenote{margin-top:4px}.audio-line{margin-bottom:4px}.eyebrow i{width:11px}.top-actions{gap:10px}.backlinks{font-size:13px}}
 @media(max-width:365px){.actions .dl,.actions .external{padding:0 8px;font-size:12.5px;gap:4px}.search{gap:4px;padding:0 6px}.search input{font-size:12px}.select select{width:109px}.eyebrow{gap:6px!important}}
+
+.voice-switch{display:flex;gap:4px;border:1px solid #c9dfd9;background:#f2f8f6;border-radius:12px;padding:4px;margin:6px 0 10px}
+.voice-switch,.listen .voice-switch+.audio-line audio{width:100%;max-width:415px}
+.voice-switch button{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-height:40px;border-radius:8px;font-size:14px;font-weight:600;color:#315f57}
+.voice-switch button span{font-size:12px;font-weight:450;font-variant-numeric:tabular-nums;letter-spacing:0}
+.voice-switch button:hover{background:#e5f1ee}
+.voice-switch button[aria-pressed=true]{color:white;background:#246559}
+.voice-switch button[aria-pressed=true]:before{content:"";width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+@media(max-width:850px){.voice-switch,.listen .voice-switch+.audio-line audio{max-width:100%}}
+@media(max-width:640px){
+ article:has(.voice-switch) .listen{display:contents}
+ article:has(.voice-switch) .actions{grid-column:1/-1;grid-row:4;flex-wrap:nowrap;margin:4px 0 0}
+ article:has(.voice-switch) .actions a{flex:1}
+ .voice-switch,.voice-switch~*{grid-column:1/-1;margin:0}
+ .voice-switch{grid-row:2}
+ .voice-switch+.audio-line{grid-row:3}
+ .voice-switch~details{grid-row:5}
+}
+@media(max-width:375px){.voice-switch button{gap:5px;font-size:13px}.voice-switch button span{font-size:11px}}
+
 /* Full-size original book artwork and a paper illustration based on the second edition. */
 .hero{
  --title:#292955;--accent:#cb3635;
