@@ -348,6 +348,7 @@ dialog p{font-size:15px}.fine{font-size:13px;margin-top:12px;line-height:1.65}.o
  .filters .savedOnly svg{display:block}
 }
 
+.readfoot .chapterTitle{font-weight:600;color:#4c5974}
 .readfoot{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;line-height:1.58}
 @media(max-width:760px){.readfoot>span:first-child{flex-basis:100%}.readfoot{font-size:13px}}
 

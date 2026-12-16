@@ -37,6 +37,7 @@ const topics={
 const topicName=t=>topics[t][1]+' · '+topics[t][0];
 const actionLabel='ACT with LOVE';
 const credit='함께 읽기　러스 해리스 『행동으로 사랑하라』';
+const chapterLabel=c=>c.chapter+'장 '+c.chapterTitle;
 const schoolMark='./question-school.png';
 const modes=['solo','couple','group'],modeNames=['개인 성찰','커플 대화','그룹 대화'];
 const nav=[['draw','카드 뽑기','cards'],['library','카드 모음','grid'],['journal','실천 기록','book'],['guide','사용 안내','help']];
@@ -116,7 +117,7 @@ function detail(c){
    <div class="reading"><div class="readhead">${topicTag(c)}<span>${pad(c.id)} / 52</span>${mark(c)}</div>
     <h1>${explain(c.title)}</h1><p class="scene">${explain(c.scene)}</p>
     <div id="prompts" aria-live="polite">${promptsFor(c)}</div>
-    <div class="readfoot"><span>${credit}</span></div>
+    <div class="readfoot"><span>${credit}</span> <span class="chapterTitle">${chapterLabel(c)}</span></div>
    </div>
   </section>
   <div class="rowActions"><button class="primary" data-do="write">${ico('edit',18)}실천 기록하기</button><button class="outline" data-deal="random">${ico('shuffle')}다른 카드 뽑기</button><button class="outline" data-do="image">${ico('download')}이미지 저장</button></div>
@@ -367,7 +368,7 @@ async function saveImage(c,n){
   ctx.fillText(actionLabel,(canvas.width+markSize+gap)/2,y);
   y+=62;
   for(const t of steps){put(t,y,actFont,'#404861');y+=52}
-  const source=credit;
+  const source=credit+' '+chapterLabel(c);
   ctx.font='400 28px sans-serif';
   const refSize=Math.min(28,Math.floor(28*900/ctx.measureText(source).width));
   put(source,1343,'400 '+refSize+'px sans-serif','#586880');
