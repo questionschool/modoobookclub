@@ -33,7 +33,7 @@ const topicName=t=>topics[t][1]+' · '+topics[t][0];
 const actionLabel='ACT with LOVE';
 const credit='함께 읽기　러스 해리스 『행동으로 사랑하라』';
 const schoolMark='./question-school.png';
-const modes=['solo','couple','group'],modeNames=['개인 성찰','커플 대화','모임 대화'];
+const modes=['solo','couple','group'],modeNames=['개인 성찰','커플 대화','그룹 대화'];
 const nav=[['draw','카드 뽑기','cards'],['library','카드 모음','grid'],['journal','실천 기록','book'],['guide','사용 안내','help']];
 const pad=n=>String(n).padStart(2,'0'), pic=i=>`<span aria-hidden="true" class="picture" style="--x:${i%3*50}%;--y:${Math.floor(i/3)*50}%"></span>`;
 const text=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
@@ -123,7 +123,11 @@ function results(){
 }
 
 const safety='개인적인 이야기는 편한 만큼만 나누세요. 누구든 질문을 건너뛰거나 대화를 멈출 수 있습니다.';
-const recorded=(entry,c,n)=>entry?.edition===2||!entry?[c.title,c.prompts[n][0]]:[V1[c.id-1][0],V1[c.id-1][n+1]];
+function recorded(entry,c,n){
+ if(entry&&(entry.edition??1)===1)return [V1[c.id-1][0],V1[c.id-1][n+1]];
+ if(entry?.edition===2&&n===2&&V2_GROUP[c.id])return [c.title,V2_GROUP[c.id]];
+ return [c.title,c.prompts[n][0]];
+}
 function journal(){
  main.innerHTML=`<div class="page narrow">
   <div class="sectionHead"><h1>실천 기록</h1><button class="outline" data-do="backup">${ico('download',17)}기록 관리</button></div>
@@ -142,13 +146,14 @@ function guide(){
  <p>먼저 모드를 고르고, 마음이 가는 그림을 누르세요. 어떤 그림을 눌러도 선택한 주제 안에서 무작위로 한 장을 뽑습니다. 펼친 카드에서도 모드를 바꿀 수 있어요.</p>
  <ul><li><b>개인 성찰</b>　질문에 답한 뒤 ‘${actionLabel}’에서 제안하는 일을 시도해 보세요.</li>
  <li><b>커플 대화</b>　한 사람씩 번갈아 말하고, 상대의 말을 들은 그대로 되짚어 보세요.</li>
- <li><b>모임 대화</b>　링크로 같은 카드를 열고 질문을 읽으세요. 돌아가며 한마디씩 나누거나 가상의 상황으로 이야기해도 됩니다.</li></ul>
+ <li><b>그룹 대화</b>　친구, 가족, 처음 만난 사람들과도 사랑에 관해 이야기할 수 있어요. 책을 미리 읽을 필요는 없습니다. 같은 카드를 열고 마음에 남는 장면을 하나씩 나눠 보세요.</li></ul>
+ <p>사랑 대화 모임에서는 한 사람이 이야기를 마칠 때까지 기다려 주세요. 조언을 건네기 전에 어떤 말이 마음에 남았는지 먼저 들려주세요. 자신의 경험 대신 상상한 인물의 이야기로 참여해도 좋습니다.</p>
  <p class="notice">${safety} 위협이나 폭력이 있는 상황에서는 함께하는 연습을 멈추고 자신의 안전을 먼저 살피세요.</p>
  <h2>LOVE의 네 가지 실천</h2>
  <p>러스 해리스는 관계에서 연습할 네 가지 행동의 영어 첫 글자를 모아 LOVE라고 부릅니다. 한 장면에서도 네 가지를 함께 연습할 수 있어요. 한글판 26개 장과 연결되는 카드가 두 장씩 있어요. 아래에서 주제를 고르면 그 실천에 초점을 맞춘 카드 13장을 볼 수 있습니다.</p>
  ${Object.entries(topics).map(([t,v])=>`<button class="topicline" data-topic="${t}">${topicTag({topic:t})}<div><p>${v[2]}</p></div>${ico('arrow',16)}</button>`).join('')}
  <aside class="wordNote"><h3>책과 카드의 표현이 조금 달라요</h3>
- <p>낭독 모임에서 일상적인 말로 대화할 수 있도록 한글판 4장에 나오는 번역어를 조금 풀어 썼습니다. 영어 표현은 그대로 두었습니다.</p>
+ <p>누구나 일상적인 말로 사랑을 이야기할 수 있도록 한글판 4장에 나오는 번역어를 조금 풀어 썼습니다. 영어 표현은 그대로 두었습니다.</p>
  <table><thead><tr><th>LOVE</th><th>한글판</th><th>사랑 대화 카드</th></tr></thead><tbody>
  ${Object.entries(topics).map(([t,v],i)=>`<tr><th scope="row" lang="en">${v[1]}</th><td>${['그대로 놔두기','개방하기','가치 부여하기','전념하기'][i]}</td><td>${v[0]}</td></tr>`).join('')}
  </tbody></table></aside>
@@ -157,7 +162,7 @@ function guide(){
  <h2 id="creators">이 카드를 만든 사람들</h2>
  <p>사랑 대화 카드는 러스 해리스의 『행동으로 사랑하라』를 바탕으로 합니다.</p>
  <p>모두의 심리상담사 <strong>농담</strong>과 질문술사 <strong>지평</strong>이 <strong>모두의 새벽 + 낭만북클럽</strong> 낭독모임 멤버들과 대화하며 함께 만들어 가고 있습니다.</p>
- <p>각 카드의 장면과 질문, 실천은 모임을 위해 새로 썼습니다. 이 카드는 독서 모임의 비공식 자료이며 전문적인 상담을 대신하지 않습니다.</p>
+ <p>다양한 관계에서 겪는 일을 함께 나눌 수 있도록 장면과 질문, 실천을 새로 썼습니다. 이 카드는 비공식 대화 자료이며 전문적인 상담을 대신하지 않습니다.</p>
  <p class="credits">삽화는 AI를 활용해 제작했고, 글꼴은 <a href="./OFL.txt" target="_blank" rel="noopener">Noto Serif KR</a>을 사용했습니다.</p>
  <div class="guideLinks"><a href="https://bookclub.questionschool.net/" target="_blank" rel="noopener">모두의 새벽 + 낭만북클럽 ↗</a><a href="https://www.actmindfully.com.au/" target="_blank" rel="noopener">ACT Mindfully ↗</a></div>
  </div></div>`;
@@ -181,7 +186,7 @@ function record(entry){
   e.preventDefault();
   const data=Object.fromEntries(new FormData(form));
   if(!data.body.trim()){form.elements.body.focus();notify('기록할 내용을 적어 주세요.');return}
-  const item={edition:entry?(entry.edition||1):2,id:entry?.id||uid(),card:c.id,mode:n,date:data.date,body:data.body.trim(),next:data.next.trim(),updated:Date.now()};
+  const item={edition:entry?(entry.edition||1):3,id:entry?.id||uid(),card:c.id,mode:n,date:data.date,body:data.body.trim(),next:data.next.trim(),updated:Date.now()};
   const copy=entries.filter(x=>x.id!==item.id).concat(item);
   if(!persist('entries',copy)){form.querySelector('.fine').textContent='저장할 수 없어요. 기록을 복사해 별도로 보관하세요.';return}
   entries=copy;pop.close();if(view==='journal')journal();notify('실천 기록에 저장했어요.')
@@ -214,7 +219,7 @@ function backup(){
    const combined=new Map(entries.map(x=>[x.id,x]));
    for(const {id,card,mode,date,body,next,updated,edition} of data.entries){
     if(typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id)||!valid(card)||![0,1,2].includes(mode)||typeof date!=='string'||!/^\d{4}-\d\d-\d\d$/.test(date)||typeof body!=='string'||body.length>3000||typeof next!=='string'||next.length>300||!Number.isSafeInteger(updated))throw Error();
-    if(!combined.has(id)||combined.get(id).updated<updated)combined.set(id,{id,card,mode,date,body,next,updated,edition:edition===2?2:1});
+    if(!combined.has(id)||combined.get(id).updated<updated)combined.set(id,{id,card,mode,date,body,next,updated,edition:[2,3].includes(edition)?edition:1});
    }
    const notes=Array.from(combined.values()),stars=new Set([...saved,...data.saved]);
    if(!persist('entries',notes)||!persist('saved',[...stars])){pop.close();return}

@@ -1,4 +1,4 @@
-@font-face{font-family:LoveSerif;src:url(./serif.woff2?v=2) format("woff2");font-weight:400 750;font-display:swap}
+@font-face{font-family:LoveSerif;src:url(./serif.woff2?v=5) format("woff2");font-weight:400 750;font-display:swap}
 :root{--question-ink:#a93645;--action-ink:#315fa6;--navy:#262745;--muted:#56627b;--ink:#242448;--red:#d92f3c;--line:#30396629;--blue:#e6f2fe;--cream:#fffefa;--book:LoveSerif,'AppleMyungjo','Batang',serif;--paper:url(./paper.webp);--top:clamp(74px,9vh,94px);--shadow:0 18px 45px #24395712,0 3px 9px #47587509}
 *{box-sizing:border-box}
 body{margin:0;position:relative;min-height:100svh;background:#f2f8fe;color:var(--navy);font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.027em;-webkit-font-smoothing:antialiased}
