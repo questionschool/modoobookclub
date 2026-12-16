@@ -1,5 +1,5 @@
 @font-face{font-family:LoveSerif;src:url(./serif.woff2?v=2) format("woff2");font-weight:400 750;font-display:swap}
-:root{--navy:#262745;--muted:#56627b;--ink:#242448;--red:#d92f3c;--line:#30396629;--blue:#e6f2fe;--cream:#fffefa;--book:LoveSerif,'AppleMyungjo','Batang',serif;--paper:url(./paper.webp);--top:clamp(74px,9vh,94px);--shadow:0 18px 45px #24395712,0 3px 9px #47587509}
+:root{--question-ink:#a93645;--action-ink:#315fa6;--navy:#262745;--muted:#56627b;--ink:#242448;--red:#d92f3c;--line:#30396629;--blue:#e6f2fe;--cream:#fffefa;--book:LoveSerif,'AppleMyungjo','Batang',serif;--paper:url(./paper.webp);--top:clamp(74px,9vh,94px);--shadow:0 18px 45px #24395712,0 3px 9px #47587509}
 *{box-sizing:border-box}
 body{margin:0;position:relative;min-height:100svh;background:#f2f8fe;color:var(--navy);font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.027em;-webkit-font-smoothing:antialiased}
 body:before{content:'';position:fixed;inset:0;z-index:-1;background:var(--paper) center / 100% 100% no-repeat}
@@ -102,7 +102,7 @@ nav a[aria-current] svg{stroke-width:2}
 .scene{margin:14px 0 23px}
 .question{font:570 clamp(21px,2vw,25px)/1.62 var(--book);letter-spacing:-.04em;text-wrap:pretty}
 .practice{margin:25px 0 23px;padding-top:21px;border-top:1px solid var(--line)}
-.practice h2{font-family:inherit;line-height:1.5;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:6px;color:#be2f39;margin-bottom:7px}
+.practice h2{font-family:inherit;line-height:1.5;font-size:16px;font-weight:700;letter-spacing:.005em;display:flex;align-items:center;gap:7px;color:var(--action-ink);margin-bottom:8px}
 .readfoot{font-size:13px;color:var(--muted)}
 .rowActions{justify-content:center;gap:12px;flex-wrap:wrap}
 .sectionHead,.entryhead,.count,.popHead,.dialogActions{justify-content:space-between;gap:15px}
@@ -249,13 +249,9 @@ dialog p{font-size:15px}.fine{font-size:13px;margin-top:12px;line-height:1.65}.o
 @media(min-width:761px) and (max-height:860px){.landing{padding-block:8px 14px}.landing .modes{margin-top:17px}.landing .modes button{min-height:39px}}
 @media(max-width:550px) and (max-height:740px){.landing{padding:14px 0 10px;--cw:min(37.4vw,19svh)}.landing .modes{margin-top:17px}.stage{margin:28px 0 15px}.primary.draw{min-height:48px}.deal-actions{gap:4px}}
 
-.identity{display:flex;align-items:center;gap:18px}
-.school{display:block;position:relative;width:44px;height:44px;overflow:hidden;border-radius:50%;transition:transform .2s}
-.school img{position:absolute;top:-14%;left:-15.6%;width:129%;height:124%;max-width:none}
-.school:hover{transform:scale(1.05)}
-.identity .brand{position:relative;padding-left:19px;gap:8px}
-.identity .brand:before{content:"";height:24px;border-left:1px solid #9cabc7;position:absolute;left:0}
-.question,.journalQ,.entryBody .muted{color:#305e8d}
+.practiceMark{display:block;position:relative;width:22px;height:22px;overflow:hidden;border-radius:50%;flex:none}
+.practiceMark img{position:absolute;top:-14%;left:-15.6%;width:129%;height:124%;max-width:none}
+.question,.journalQ,.entryBody .muted{color:var(--question-ink)}
 .entryBody .muted{font:500 17px/1.65 var(--book)}
 .topic i,.tile em{display:block;font:italic 15px/1.2 Georgia,serif;color:#475c7c;letter-spacing:0;margin-top:2px}
 .tile em{font-size:14px}
@@ -281,8 +277,6 @@ dialog p{font-size:15px}.fine{font-size:13px;margin-top:12px;line-height:1.65}.o
  .deal-actions{gap:10px}
 }
 @media(max-width:760px){
- .identity{gap:13px}.identity .brand{padding-left:14px;gap:5px}
- .school{height:36px;width:36px}
  .topicSwitch button{padding:7px}
  .topicSwitch .topic{flex-direction:column;gap:4px}
  .topicSwitch .topic>span{text-align:center}
