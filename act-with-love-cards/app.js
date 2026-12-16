@@ -41,7 +41,9 @@ const chapterLabel=c=>c.chapter+'장 '+c.chapterTitle;
 const schoolMark='./question-school.png';
 const modes=['solo','couple','group'],modeNames=['개인 성찰','커플 대화','그룹 대화'];
 const nav=[['draw','카드 뽑기','cards'],['library','카드 모음','grid'],['journal','실천 기록','book'],['guide','사용 안내','help']];
-const pad=n=>String(n).padStart(2,'0'), pic=i=>`<span aria-hidden="true" class="picture" style="--x:${i%3*50}%;--y:${Math.floor(i/3)*50}%"></span>`;
+const pad=n=>String(n).padStart(2,'0');
+const artFile=i=>i<9?'motifs.webp':`motifs-${Math.floor(i/9)+1}.webp`;
+const pic=i=>`<span aria-hidden="true" class="picture" data-art="${i}" style="--art:url('./${artFile(i)}');--x:${(i%3)*50}%;--y:${Math.floor(i%9/3)*50}%"></span>`;
 const text=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const key='bookclub.love.cards.v1.';
@@ -216,7 +218,7 @@ function guide(){
  <p>사랑 대화 질문 카드는 러스 해리스의 『행동으로 사랑하라』를 바탕으로 합니다.</p>
  <p>모두의 심리상담사 <strong>농담</strong>과 질문술사 <strong>지평</strong>이 <strong>모두의 새벽 + 낭만북클럽</strong> 낭독모임 멤버들과 대화하며 함께 만들어 가고 있습니다.</p>
  <p>다양한 관계에서 겪는 일을 함께 나눌 수 있도록 장면과 질문, 실천을 새로 썼습니다. 이 카드는 비공식 대화 자료이며 전문적인 상담을 대신하지 않습니다.</p>
- <p class="credits">삽화는 AI를 활용해 제작했고, 글꼴은 <a href="./OFL.txt" target="_blank" rel="noopener">Noto Serif KR</a>을 사용했습니다.</p>
+ <p class="credits">AI를 활용해 카드마다 다른 그림을 그렸습니다. 글꼴은 <a href="./OFL.txt" target="_blank" rel="noopener">Noto Serif KR</a>을 사용했습니다.</p>
  <h2 id="contact" tabindex="-1">제작자에게 문의하기</h2>
  <div class="contactButtons">
   <a class="byMail" href="mailto:${contactEmail}">${ico('mail',20)}이메일로 문의하기</a>
@@ -304,7 +306,7 @@ function share(){
 }
 
 async function saveImage(c,n){
- const [q,a]=c.prompts[n],images=['motifs.webp','paper.webp','wordmark.svg',schoolMark].map(file=>{let i=new Image();i.src=file;return i});
+ const [q,a]=c.prompts[n],images=[artFile(c.art),'paper.webp','wordmark.svg',schoolMark].map(file=>{let i=new Image();i.src=file;return i});
  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1440;
  const ctx=canvas.getContext('2d'),navy='#27284f';
  const palette=getComputedStyle(document.documentElement);
@@ -347,7 +349,7 @@ async function saveImage(c,n){
   ctx.drawImage(images[2],396,66,288,72);
   put(pad(c.id)+' / 52     ·     '+topicName(c.topic)+'     ·     '+modeNames[n],190,'500 30px sans-serif','#4b5b78');
   const cell=images[0].naturalWidth/3;
-  ctx.globalCompositeOperation='multiply';ctx.drawImage(images[0],c.art%3*cell,Math.floor(c.art/3)*cell,cell,cell,540-artwork/2,210,artwork,artwork);ctx.globalCompositeOperation='source-over';
+  ctx.globalCompositeOperation='multiply';ctx.drawImage(images[0],c.art%3*cell,Math.floor(c.art%9/3)*cell,cell,cell,540-artwork/2,210,artwork,artwork);ctx.globalCompositeOperation='source-over';
   let y=210+artwork+68;
   ctx.font='650 55px LoveSerif';
   const size=Math.min(55,Math.floor(55*880/ctx.measureText(c.title).width));

@@ -45,7 +45,7 @@ nav a[aria-current] svg{stroke-width:2}
 .design1:before,.design3:before,.design4:before{opacity:.24}
 .rim{position:absolute;inset:.048em;border:1px solid #68749778;border-radius:.047em;pointer-events:none}
 .back .orn{position:absolute;top:10%;left:34%;width:32%;height:auto;color:#383c6c}
-.picture{display:block;flex:none;aspect-ratio:1;background-image:url(./motifs.webp);background-size:300% 300%;background-position:var(--x) var(--y);background-repeat:no-repeat;mix-blend-mode:multiply}
+.picture{display:block;flex:none;aspect-ratio:1;background-image:var(--art);background-size:300% 300%;background-position:var(--x) var(--y);background-repeat:no-repeat;mix-blend-mode:multiply}
 .back .picture{position:absolute;top:18%;width:85%;left:7.5%}
 .back>img{position:absolute;width:54%;height:auto;bottom:11%;user-select:none}
 .dots{position:absolute;bottom:14.5%;display:block;border-radius:50%;width:.023em;height:.023em;background:#4c5179;box-shadow:-.057em 0 0 -.005em #656b93,.057em 0 0 -.005em #656b93}
