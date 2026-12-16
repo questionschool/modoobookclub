@@ -25,11 +25,13 @@ const ico=(k,s=19)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="n
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const main=$('main'),pop=$('#popup');
 const topics={
- L:['놓아주기','Letting go','익숙한 판단이나 이야기가 떠오를 때, 내가 그 생각을 어떻게 따르고 있는지 살핍니다.'],
- O:['마음 열기','Opening up','지금 느끼는 감정과 몸의 신호를 알아차리고 그 마음이 머물 자리를 내어 줍니다.'],
- V:['소중히 여기기','Valuing','관계에서 소중히 여기는 것과 내가 어떤 사람이 되고 싶은지 돌아봅니다.'],
- E:['함께하기','Engaging','곁에 있는 사람에게 주의를 돌리고, 소중한 마음을 작은 행동으로 표현합니다.']
+ L:['붙잡지 않기','Letting go','‘상대가 먼저 사과해야 해’라는 생각이 들어도 그 말에 끌려가기 전에 내가 할 일을 고릅니다.'],
+ O:['마음을 열기','Opening up','속상한 마음이 올라올 때 몸의 어느 곳에서 느껴지는지 살피고 그 감정이 잠시 머물 자리를 내줍니다.'],
+ V:['소중히 여기기','Valuing','어떤 동반자가 되고 싶은지 묻고, 연결과 배려 같은 가치를 오늘의 작은 행동으로 표현합니다.'],
+ E:['함께 실천하기','Engaging','다음 대답을 준비하다가도 지금 함께 있는 사람의 표정과 목소리로 주의를 되돌립니다.']
 };
+const topicName=t=>topics[t][1]+' · '+topics[t][0];
+const actionLabel='행동으로 사랑하기';
 const modes=['solo','couple','group'],modeNames=['개인 성찰','커플 대화','모임 대화'];
 const nav=[['draw','카드 뽑기','cards'],['library','카드 모음','grid'],['journal','실천 기록','book'],['guide','사용 안내','help']];
 const pad=n=>String(n).padStart(2,'0'), pic=i=>`<span aria-hidden="true" class="picture" style="--x:${i%3*50}%;--y:${Math.floor(i/3)*50}%"></span>`;
@@ -51,10 +53,10 @@ const chooseMode=()=>`<div role="group" class="modes" aria-label="카드 모드"
 function setMode(n){mode=n;persist('mode',modes[mode]);$$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.mode===mode)))}
 const cardHref=(c,n=mode)=>'#card/'+pad(c.id)+'/'+modes[n];
 const uid=()=>crypto.randomUUID?.()||[4,2,2,2,6].map(len=>Array.from(crypto.getRandomValues(new Uint8Array(len)),b=>b.toString(16).padStart(2,'0')).join('')).join('-');
-const modeTitle=()=>['오늘의 실천','둘이 함께','모임에서'][mode];
+const modeTitle=()=>actionLabel;
 const mark=(c)=>`<button class="mark tool ${saved.has(c.id)?'saved':''}" data-save="${c.id}" aria-pressed="${saved.has(c.id)}" aria-label="${saved.has(c.id)?'보관 취소':'카드 보관'}" title="${saved.has(c.id)?'보관 취소':'카드 보관'}">${ico('save',21)}</button>`;
-const topicSelect=(all='전체 주제')=>`<label class="select">${ico('layers',17)}<select aria-label="카드 주제" data-filter="topic"><option value="all">${all}</option>${Object.entries(topics).map(([t,v])=>`<option value="${t}" ${t===topic?'selected':''}>${v[0]}</option>`).join('')}</select>${ico('down',15)}</label>`;
-const topicTag=c=>`<span class="topic t${c.topic}"><b>${c.topic}</b>${topics[c.topic][0]}</span>`;
+const topicSelect=(all='전체 주제')=>`<label class="select">${ico('layers',17)}<select aria-label="카드 주제" data-filter="topic"><option value="all">${all}</option>${Object.entries(topics).map(([t,v])=>`<option value="${t}" ${t===topic?'selected':''}>${topicName(t)}</option>`).join('')}</select>${ico('down',15)}</label>`;
+const topicTag=c=>`<span class="topic t${c.topic}"><b aria-hidden="true">${c.topic}</b><span>${topics[c.topic][0]}<i lang="en">${topics[c.topic][1]}</i></span></span>`;
 const wave=`<svg class="wave" viewBox="0 0 1600 225" fill="none" preserveAspectRatio="none" aria-hidden="true"><g vector-effect="non-scaling-stroke" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 132 C74 138 116 89 182 106 C248 123 224 203 193 151 C154 84 294 65 402 113 S630 191 850 126 S1136 89 1248 137 C1338 177 1443 89 1404 79 C1376 71 1372 140 1487 146 C1542 149 1573 120 1610 122"/></g></svg>`;
 const diamond=`<svg class="orn" viewBox="0 0 72 16" fill="currentColor" aria-hidden="true"><path d="M36 1q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7M0 8l23-.55 3 .55-3 .55zM72 8l-23-.55-3 .55 3 .55z"/></svg>`;
 function drawPage(){
@@ -71,8 +73,8 @@ function drawPage(){
    </div>
   </div>
   <div class="deal-actions">
-   <button class="primary draw" data-deal="random">${ico('shuffle',22)}오늘의 카드 뽑기</button>
-   <div class="scope">${topicSelect()}<span id="nCards">${pool().length}장</span></div>
+   <button class="primary draw" data-deal="random">${ico('shuffle',22)}${topic==='all'?'오늘의 카드 뽑기':topics[topic][0]+' 카드 뽑기'}</button>
+   <div class="topicSwitch" role="group" aria-label="뽑을 주제 선택"><button data-scope="all" aria-pressed="${topic==='all'}">전체<small>52장</small></button>${Object.keys(topics).map(t=>`<button data-scope="${t}" aria-pressed="${topic===t}">${topicTag({topic:t})}</button>`).join('')}</div>
   </div>
  </div>`;
 }
@@ -97,7 +99,7 @@ function detail(c){
    <div class="reading"><div class="readhead">${topicTag(c)}<span>${pad(c.id)} / 52</span>${mark(c)}</div>
     <h1>${c.title}</h1><p class="scene">${c.scene}</p>
     <div id="prompts" aria-live="polite"><p class="question">${q}</p><div class="practice"><h2>${ico('spark',17)}${modeTitle()}</h2><p>${a}</p></div></div>
-    <div class="readfoot"><span>함께 읽기　『행동으로 사랑하라』 ${c.chapter}장</span></div>
+    <div class="readfoot"><span>함께 읽기　『행동으로 사랑하라』</span> <span class="chapterTitle">${c.chapter}장 ${c.chapterTitle}</span></div>
    </div>
   </section>
   <div class="rowActions"><button class="primary" data-do="write">${ico('edit',18)}실천 기록하기</button><button class="outline" data-deal="random">${ico('shuffle')}다른 카드 뽑기</button><button class="outline" data-do="image">${ico('download')}이미지 저장</button></div>
@@ -105,7 +107,7 @@ function detail(c){
 }
 function library(){
  main.innerHTML=`<div class="page"><div class="sectionHead"><h1>카드 모음</h1>${chooseMode()}</div>
- <div class="filters"><label class="search">${ico('search')}<input type="search" id="q" placeholder="제목이나 내용 검색" aria-label="카드 검색" value="${text(query)}"></label>
+ <div class="filters"><label class="search">${ico('search')}<input type="search" id="q" placeholder="카드, 장 제목, 내용 검색" aria-label="카드 검색" value="${text(query)}"></label>
  ${topicSelect()}<label class="select"><select data-filter="chapter" aria-label="한글판 장 선택"><option value="">전체 장</option>${Array.from({length:26},(_,i)=>`<option value="${i+1}" ${chapter==i+1?'selected':''}>${i+1}장</option>`).join('')}</select>${ico('down',15)}</label>
  <button class="outline savedOnly" data-do="saved" aria-pressed="${onlySaved}">${ico('save',16)}보관한 카드</button></div>
  <div id="matches"></div></div>`;
@@ -113,11 +115,12 @@ function library(){
 }
 function results(){
  const norm=s=>s.normalize('NFC').replace(/\s/g,'').toLowerCase();
- const found=pool().filter(c=>(!chapter||+chapter===c.chapter)&&(!onlySaved||saved.has(c.id))&&norm([c.title,c.scene,c.chapter+'장',topics[c.topic][0],...c.prompts.flat()].join(' ')).includes(norm(query)));
- $('#matches').innerHTML=`<div class="count"><span role="status">${found.length}장</span>${chapter||query||onlySaved||topic!=='all'?'<button class="plain" data-do="reset">전체 보기</button>':''}</div>${found.length?`<div class="tiles">${found.map(c=>`<article class="tile"><a href="${cardHref(c)}"><small>${pad(c.id)}</small>${pic(c.art)}<b>${c.title}</b><span>${topics[c.topic][0]}　·　${c.chapter}장</span></a>${mark(c)}</article>`).join('')}</div>`:`<p class="empty">${onlySaved&&!saved.size?'마음에 드는 카드의 책갈피를 누르면 여기에 모여요.':'조건에 맞는 카드가 없어요.'}</p>`}`;
+ const found=pool().filter(c=>(!chapter||+chapter===c.chapter)&&(!onlySaved||saved.has(c.id))&&norm([c.title,c.scene,c.chapter+'장',c.chapterTitle,topicName(c.topic),...c.prompts.flat()].join(' ')).includes(norm(query)));
+ $('#matches').innerHTML=`<div class="count"><span role="status">${found.length}장</span>${chapter||query||onlySaved||topic!=='all'?'<button class="plain" data-do="reset">전체 보기</button>':''}</div>${found.length?`<div class="tiles">${found.map(c=>`<article class="tile"><a href="${cardHref(c)}"><small>${pad(c.id)}</small>${pic(c.art)}<b>${c.title}</b><span>${topics[c.topic][0]}　·　${c.chapter}장<em lang="en">${topics[c.topic][1]}</em></span></a>${mark(c)}</article>`).join('')}</div>`:`<p class="empty">${onlySaved&&!saved.size?'마음에 드는 카드의 책갈피를 누르면 여기에 모여요.':'조건에 맞는 카드가 없어요.'}</p>`}`;
 }
 
 const safety='개인적인 이야기는 편한 만큼만 나누세요. 누구든 질문을 건너뛰거나 대화를 멈출 수 있습니다.';
+const recorded=(entry,c,n)=>entry?.edition===2||!entry?[c.title,c.prompts[n][0]]:[V1[c.id-1][0],V1[c.id-1][n+1]];
 function journal(){
  main.innerHTML=`<div class="page narrow">
   <div class="sectionHead"><h1>실천 기록</h1><button class="outline" data-do="backup">${ico('download',17)}기록 관리</button></div>
@@ -125,8 +128,8 @@ function journal(){
   <div class="count">총 ${entries.length}개 기록</div>
   ${entries.length?entries.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.updated-a.updated).map(e=>{
    const c=CARDS[e.card-1];
-   return `<article class="entry"><div class="entryhead"><a href="${cardHref(c,e.mode)}">${pic(c.art)}<div><small>${e.date.replaceAll('-','. ')}　·　${modeNames[e.mode]}</small><h2>${c.title} ${ico('arrow',16)}</h2></div></a><button class="plain" data-edit="${e.id}">${ico('edit',16)}수정</button></div>
-    <div class="entryBody"><p class="muted">${c.prompts[e.mode][0]}</p><p>${text(e.body)}</p>${e.next?`<p><b>다음 한 걸음</b>　${text(e.next)}</p>`:''}</div></article>`}).join(''):
+   return `<article class="entry"><div class="entryhead"><a href="${cardHref(c,e.mode)}">${pic(c.art)}<div><small>${e.date.replaceAll('-','. ')}　·　${modeNames[e.mode]}</small><h2>${recorded(e,c,e.mode)[0]} ${ico('arrow',16)}</h2></div></a><button class="plain" data-edit="${e.id}">${ico('edit',16)}수정</button></div>
+    <div class="entryBody"><p class="muted">${recorded(e,c,e.mode)[1]}</p><p>${text(e.body)}</p>${e.next?`<p><b>다음 한 걸음</b>　${text(e.next)}</p>`:''}</div></article>`}).join(''):
   `<div class="empty paper">${pic(6)}<h2>아직 기록이 없어요.</h2><p>카드를 읽고 떠오른 마음이나 해 본 일을 적어 보세요.</p><a href="#draw" class="primary">${ico('cards')}카드 뽑으러 가기</a></div>`}
  </div>`
 }
@@ -134,17 +137,22 @@ function guide(){
  main.innerHTML=`<div class="page narrow"><div class="sectionHead"><h1>사용 안내</h1><a class="plain" href="#draw">카드 뽑기 ${ico('arrow')}</a></div>
  <div class="paper guide"><h2>한 장을 세 가지 방식으로</h2>
  <p>먼저 모드를 고르고, 마음이 가는 그림을 누르세요. 어떤 그림을 눌러도 선택한 주제 안에서 무작위로 한 장을 뽑습니다. 펼친 카드에서도 모드를 바꿀 수 있어요.</p>
- <ul><li><b>개인 성찰</b>　내 마음에 질문을 건네고 오늘 할 수 있는 행동 하나를 적어 보세요.</li>
+ <ul><li><b>개인 성찰</b>　질문에 답한 뒤 ‘행동으로 사랑하기’에서 제안하는 일을 시도해 보세요.</li>
  <li><b>커플 대화</b>　한 사람씩 번갈아 말하고, 상대의 말을 들은 그대로 되짚어 보세요.</li>
  <li><b>모임 대화</b>　링크로 같은 카드를 열고 질문을 읽으세요. 돌아가며 한마디씩 나누거나 가상의 상황으로 이야기해도 됩니다.</li></ul>
  <p class="notice">${safety} 위협이나 폭력이 있는 상황에서는 함께하는 연습을 멈추고 자신의 안전을 먼저 살피세요.</p>
- <h2>LOVE로 만나는 네 가지 주제</h2>
- <p>수용전념치료(ACT)에서 말하는 알아차림과 가치에 따른 행동을 일상의 관계에 적용해 봅니다. 한글판 26개 장과 연결되는 카드가 두 장씩 있어요. 아래에서 주제를 고르면 해당 카드 13장을 볼 수 있습니다.</p>
- ${Object.entries(topics).map(([t,v])=>`<button class="topicline" data-topic="${t}">${topicTag({topic:t})}<div><i>${v[1]}</i><p>${v[2]}</p></div>${ico('arrow',16)}</button>`).join('')}
+ <h2>LOVE의 네 가지 실천</h2>
+ <p>러스 해리스는 관계에서 연습할 네 가지 행동의 영어 첫 글자를 모아 LOVE라고 부릅니다. 한 장면에서도 네 가지를 함께 연습할 수 있어요. 한글판 26개 장과 연결되는 카드가 두 장씩 있어요. 아래에서 주제를 고르면 그 실천에 초점을 맞춘 카드 13장을 볼 수 있습니다.</p>
+ ${Object.entries(topics).map(([t,v])=>`<button class="topicline" data-topic="${t}">${topicTag({topic:t})}<div><p>${v[2]}</p></div>${ico('arrow',16)}</button>`).join('')}
+ <aside class="wordNote"><h3>책과 카드의 표현이 조금 달라요</h3>
+ <p>낭독 모임에서 일상적인 말로 대화할 수 있도록 한글판 4장에 나오는 번역어를 조금 풀어 썼습니다. 영어 표현은 그대로 두었습니다.</p>
+ <table><thead><tr><th>LOVE</th><th>한글판</th><th>사랑 대화 카드</th></tr></thead><tbody>
+ ${Object.entries(topics).map(([t,v],i)=>`<tr><th scope="row" lang="en">${v[1]}</th><td>${['그대로 놔두기','개방하기','가치 부여하기','전념하기'][i]}</td><td>${v[0]}</td></tr>`).join('')}
+ </tbody></table></aside>
  <h2>카드와 기록 보관하기</h2>
  <p>카드의 책갈피를 눌러 보관하거나 이미지로 저장할 수 있습니다. 실천 기록과 책갈피는 현재 기기의 이 브라우저에만 저장됩니다. 공용 기기에 민감한 내용을 남기지 마세요. 브라우저 데이터를 지우기 전에는 ‘실천 기록’의 ‘기록 관리’에서 백업을 받아 두세요.</p>
  <h2>이 카드를 만든 사람들</h2>
- <p>낭만북클럽에서 함께 읽는 러스 해리스의 『행동으로 사랑하라』(이영호 옮김, 학지사, 2018)를 참고해 만든 독립적인 독서 활동입니다. 카드의 문장, 질문, 실천은 모임을 위해 새로 썼으며 삽화는 AI를 활용해 새로 제작했습니다.</p>
+ <p>낭만북클럽에서 함께 읽는 러스 해리스의 『행동으로 사랑하라』(이영호 옮김, 학지사, 2018)를 참고해 만든 독립적인 독서 활동입니다. 장면과 질문, 활동은 모임을 위해 새로 썼으며 삽화는 AI를 활용해 새로 제작했습니다.</p>
  <p>저자나 출판사의 공식 카드가 아니며 전문적인 상담을 대신하지 않습니다. 글꼴은 <a href="./OFL.txt" target="_blank" rel="noopener">Noto Serif KR</a>을 사용했습니다.</p>
  <div class="guideLinks"><a href="https://bookclub.questionschool.net/" target="_blank" rel="noopener">낭만북클럽 ↗</a><a href="https://www.actmindfully.com.au/" target="_blank" rel="noopener">ACT Mindfully ↗</a></div>
  </div></div>`;
@@ -157,7 +165,7 @@ function modal(title,content){
 function record(entry){
  const c=entry?CARDS[entry.card-1]:current,n=entry?.mode??mode;
  modal(entry?'실천 기록 수정':'실천 기록하기',`<form id="editor">
- <small>${modeNames[n]}　·　${c.title}</small><p class="journalQ">${c.prompts[n][0]}</p>
+ <small>${modeNames[n]}　·　${recorded(entry,c,n)[0]}</small><p class="journalQ">${recorded(entry,c,n)[1]}</p>
  <label>날짜<input type="date" name="date" value="${entry?.date||today()}" required></label>
  <label>오늘의 기록<textarea name="body" rows="4" placeholder="떠오른 마음이나 해 본 일을 적어 보세요." maxlength="3000" required>${text(entry?.body||'')}</textarea></label>
  <label>다음 한 걸음 <small>선택</small><input name="next" value="${text(entry?.next||'')}" maxlength="300" placeholder="다음에 시도하고 싶은 일"></label>
@@ -168,7 +176,7 @@ function record(entry){
   e.preventDefault();
   const data=Object.fromEntries(new FormData(form));
   if(!data.body.trim()){form.elements.body.focus();notify('기록할 내용을 적어 주세요.');return}
-  const item={id:entry?.id||uid(),card:c.id,mode:n,date:data.date,body:data.body.trim(),next:data.next.trim(),updated:Date.now()};
+  const item={edition:entry?(entry.edition||1):2,id:entry?.id||uid(),card:c.id,mode:n,date:data.date,body:data.body.trim(),next:data.next.trim(),updated:Date.now()};
   const copy=entries.filter(x=>x.id!==item.id).concat(item);
   if(!persist('entries',copy)){form.querySelector('.fine').textContent='저장할 수 없어요. 기록을 복사해 별도로 보관하세요.';return}
   entries=copy;pop.close();if(view==='journal')journal();notify('실천 기록에 저장했어요.')
@@ -199,9 +207,9 @@ function backup(){
    const data=JSON.parse(await f.text()),valid=n=>Number.isInteger(n)&&n>=1&&n<=52;
    if(data.format!=='ACTlove-1'||!Array.isArray(data.entries)||!Array.isArray(data.saved)||!data.saved.every(valid))throw Error();
    const combined=new Map(entries.map(x=>[x.id,x]));
-   for(const {id,card,mode,date,body,next,updated} of data.entries){
+   for(const {id,card,mode,date,body,next,updated,edition} of data.entries){
     if(typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id)||!valid(card)||![0,1,2].includes(mode)||typeof date!=='string'||!/^\d{4}-\d\d-\d\d$/.test(date)||typeof body!=='string'||body.length>3000||typeof next!=='string'||next.length>300||!Number.isSafeInteger(updated))throw Error();
-    if(!combined.has(id)||combined.get(id).updated<updated)combined.set(id,{id,card,mode,date,body,next,updated});
+    if(!combined.has(id)||combined.get(id).updated<updated)combined.set(id,{id,card,mode,date,body,next,updated,edition:edition===2?2:1});
    }
    const notes=Array.from(combined.values()),stars=new Set([...saved,...data.saved]);
    if(!persist('entries',notes)||!persist('saved',[...stars])){pop.close();return}
@@ -211,7 +219,7 @@ function backup(){
 }
 function share(){
  const href=new URL(cardHref(current),location.origin+location.pathname).href;
- const title='ACT with LOVE Card · '+current.title;
+ const title='사랑 대화 카드 · '+current.title;
  modal('카드 공유하기',`<p>${modeNames[mode]} 모드로 이 카드를 열 수 있어요. 실천 기록과 보관 목록은 공유되지 않아요.</p><label class="urlbox"><small>${pad(current.id)}　${current.title}</small><input readonly id="shareUrl" aria-label="카드 링크" value="${text(href)}"></label>
  <button class="opt" id="copy">${ico('copy')}링크 복사</button>
  ${navigator.share?`<button class="opt" id="nativeShare">${ico('share')}공유 메뉴 열기</button>`:''}
@@ -238,38 +246,53 @@ async function saveImage(c,n){
   ctx.beginPath();ctx.roundRect(44,44,992,1352,40);ctx.fill();ctx.stroke();
   ctx.textAlign='center';ctx.fillStyle=navy;
   const put=(s,y,font,color=navy)=>{ctx.font=font;ctx.fillStyle=color;ctx.fillText(s,540,y)};
-  const para=(s,y,w,size,step,serif=false)=>{
-   ctx.font=serif?'500 '+size+'px LoveSerif':'400 '+size+'px sans-serif';
-   ctx.fillStyle=serif?navy:'#464e66';
-   const words=s.split(' '),lines=[];
-   let line='';
-   for(const word of words){
-    const next=line?line+' '+word:word;
-    if(line&&ctx.measureText(next).width>w){lines.push(line);line=word}else line=next
+  const lines=(str,font)=>{
+   ctx.font=font;
+   const words=str.split(' '),set=[];
+   const width=x=>ctx.measureText(x).width;
+   for(const w of words){
+    const i=set.length-1;
+    if(i<0||width(set[i]+' '+w)>869)set.push(w);
+    else set[i]+=' '+w;
    }
-   lines.push(line);
-   if(lines.length===2){
+   // Keep whole Korean words together and balance adjacent lines.
+   for(let pass=0;pass<set.length;pass++)for(let i=set.length-1;i>0;i--){
+    const parts=(set[i-1]+' '+set[i]).split(' ');
     let best=Infinity;
-    for(let k=1;k<words.length;k++){
-     const one=words.slice(0,k).join(' '),two=words.slice(k).join(' ');
-     const x=ctx.measureText(one).width,z=ctx.measureText(two).width;
-     const score=Math.abs(x-z)+(x<z?35:0)+(/[,.!?]$/.test(one)?0:50);
-     if(x<=w&&z<=w&&score<best){best=score;lines[0]=one;lines[1]=two}
+    for(let k=1;k<parts.length;k++){
+     const l=parts.slice(0,k).join(' '),r=parts.slice(k).join(' ');
+     const x=width(l),z=width(r);
+     const score=Math.abs(x-z)+(x<z?33:0)+(/[,.!?]$/.test(l)?0:54);
+     if(x<=869&&z<=869&&score<best){best=score;set[i-1]=l;set[i]=r}
     }
    }
-   lines.forEach((t,i)=>ctx.fillText(t,540,y+i*step));
-   return y+(lines.length-1)*step;
+   return set;
   };
-  ctx.drawImage(images[2],381,80,318,79);
-  put(pad(c.id)+' / 52     ·     '+topics[c.topic][0]+'     ·     '+modeNames[n],221,'500 30px sans-serif','#565e7b');
+  const bodyFont='400 34px sans-serif',questionFont='560 41px LoveSerif',actFont='400 35px sans-serif';
+  const scene=lines(c.scene,bodyFont),question=lines(q,questionFont),steps=lines(a,actFont);
+  const h=scene.length*50+question.length*62+steps.length*52;
+  const artwork=Math.max(170,Math.min(322,824-h));
+  const extra=Math.max(0,(824-h-artwork)/3);
+  ctx.drawImage(images[2],396,66,288,72);
+  put(pad(c.id)+' / 52     ·     '+topicName(c.topic)+'     ·     '+modeNames[n],190,'500 30px sans-serif','#4b5b78');
   const cell=images[0].naturalWidth/3;
-  ctx.globalCompositeOperation='multiply';ctx.drawImage(images[0],c.art%3*cell,Math.floor(c.art/3)*cell,cell,cell,373,244,334,334);ctx.globalCompositeOperation='source-over';
-  put(c.title,660,'650 57px LoveSerif');
-  para(c.scene,743,850,34,51);
-  para(q,905,850,42,64,true);
-  put(['오늘의 실천','둘이 함께','모임에서'][n],1094,'600 32px sans-serif',red);
-  para(a,1166,846,36,53);
-  put('『행동으로 사랑하라』 '+c.chapter+'장과 함께    ·    낭만북클럽',1343,'400 26px sans-serif','#647082');
+  ctx.globalCompositeOperation='multiply';ctx.drawImage(images[0],c.art%3*cell,Math.floor(c.art/3)*cell,cell,cell,540-artwork/2,210,artwork,artwork);ctx.globalCompositeOperation='source-over';
+  let y=210+artwork+68;
+  ctx.font='650 55px LoveSerif';
+  const size=Math.min(55,Math.floor(55*880/ctx.measureText(c.title).width));
+  put(c.title,y,'650 '+size+'px LoveSerif');
+  y+=72;
+  for(const t of scene){put(t,y,bodyFont,'#464e66');y+=50}
+  y+=43+extra;
+  for(const t of question){put(t,y,questionFont,'#305e8d');y+=62}
+  y+=30+extra;
+  put(actionLabel,y,'600 32px sans-serif',red);
+  y+=62;
+  for(const t of steps){put(t,y,actFont,'#404861');y+=52}
+  const source='함께 읽기　『행동으로 사랑하라』 '+c.chapter+'장 '+c.chapterTitle;
+  ctx.font='400 28px sans-serif';
+  const refSize=Math.min(28,Math.floor(28*900/ctx.measureText(source).width));
+  put(source,1343,'400 '+refSize+'px sans-serif','#586880');
   const img=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!img)throw Error();
   storeFile(img,'ACT with LOVE '+pad(c.id)+' - '+c.title+' - '+modeNames[n]+'.png');
@@ -294,7 +317,7 @@ function render(){
   if(page==='library'&&old!=='card')libScroll=0;
  }
  view=page;
- document.title=(current?current.title+' · ':'')+'ACT with LOVE Card · 행동으로 사랑하라';
+ document.title=(current?current.title+' · ':'')+'사랑 대화 카드 · ACT with LOVE';
  $('nav').innerHTML=nav.map(([path,label,k])=>`<a href="#${path}" ${(current?'draw':view)===path?'aria-current="page"':''}>${ico(k,18)}${label}</a>`).join('');
  window.scrollTo(0,view==='library'?libScroll:0);
  main.focus({preventScroll:true});
@@ -314,6 +337,11 @@ document.addEventListener('click',e=>{
    $('#prompts').innerHTML=`<p class="question">${q}</p><div class="practice"><h2>${ico('spark',17)}${modeTitle()}</h2><p>${a}</p></div>`;
   }
   if(view==='library')results()
+ }
+ if(d.scope){
+  topic=d.scope;
+  $$('[data-scope]').forEach(el=>el.setAttribute('aria-pressed',String(topic===el.dataset.scope)));
+  $('.draw').innerHTML=ico('shuffle',22)+(topic==='all'?'오늘의 카드 뽑기':topics[topic][0]+' 카드 뽑기');
  }
  if(d.deal!=null)deal(b);
  if(d.go==='return')location.hash=prevPage;
@@ -343,7 +371,7 @@ document.addEventListener('change',e=>{
  if(!el.dataset.filter)return;
  if(el.dataset.filter==='topic')topic=el.value;
  if(el.dataset.filter==='chapter')chapter=el.value;
- if(view==='library')results();else if(view==='draw')$('#nCards').textContent=pool().length+'장';
+ if(view==='library')results();
 });
 window.addEventListener('hashchange',render);
 history.scrollRestoration='manual';
