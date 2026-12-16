@@ -1,5 +1,8 @@
 'use strict';
+const contactEmail='thomas@questionschool.net';
 const icons={
+ mail:'<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6 8.5 7 8.5-7"/>',
+ chat:'<path fill="currentColor" stroke="none" d="M12 2.7c-5.8 0-10.5 3.65-10.5 8.1 0 2.83 1.89 5.29 4.77 6.76l-1.05 3.85c-.11.4.24.63.55.42l4.66-3.02c.51.06 1.04.1 1.57.1 5.8 0 10.5-3.63 10.5-8.11S17.8 2.7 12 2.7Z"/>',
  cards:'<path d="M6 16 3 6l9-3 1 3M8 7l10-2 3 14-10 2z"/><path d="m12 12 2.5-1.5L17 12l-1.7 3z"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
  book:'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6Zm0 0v14"/>',
@@ -173,7 +176,7 @@ const words=[
  ['compassion','자기 온정','힘든 순간에 소중한 친구에게 하듯 나 자신을 대하는 태도예요. 실수한 날에는 “많이 당황했지. 누구나 그럴 수 있어. 지금 바로잡을 수 있는 일부터 해 보자”라고 말해 보세요.']
 ];
 function guide(){
- main.innerHTML=`<div class="page narrow"><div class="sectionHead"><h1>사용 안내</h1><a class="plain" href="#draw">카드 뽑기 ${ico('arrow')}</a></div>
+ main.innerHTML=`<div class="page narrow"><div class="sectionHead"><h1>사용 안내</h1><div class="guideActions"><a class="plain jumpContact" href="#guide/contact">${ico('mail',17)}제작자 문의</a><a class="plain" href="#draw">카드 뽑기 ${ico('arrow')}</a></div></div>
  ${guideOrigin?`<div class="guideBack"><a class="outline" href="${guideOrigin.hash}">${ico('back',16)}보던 카드로 돌아가기</a></div>`:''}
  <div class="paper guide">
  <div class="wordNav" role="group" aria-label="용어 바로가기"><strong>용어 바로가기</strong>${[['act','ACT'],['love','LOVE'],['drain','DRAIN'],['name','NAME'],['words','낯선 말 풀이']].map(([key,label])=>`<a href="#guide/${key}">${label}</a>`).join('')}</div>
@@ -211,6 +214,12 @@ function guide(){
  <p>모두의 심리상담사 <strong>농담</strong>과 질문술사 <strong>지평</strong>이 <strong>모두의 새벽 + 낭만북클럽</strong> 낭독모임 멤버들과 대화하며 함께 만들어 가고 있습니다.</p>
  <p>다양한 관계에서 겪는 일을 함께 나눌 수 있도록 장면과 질문, 실천을 새로 썼습니다. 이 카드는 비공식 대화 자료이며 전문적인 상담을 대신하지 않습니다.</p>
  <p class="credits">삽화는 AI를 활용해 제작했고, 글꼴은 <a href="./OFL.txt" target="_blank" rel="noopener">Noto Serif KR</a>을 사용했습니다.</p>
+ <h2 id="contact" tabindex="-1">제작자에게 문의하기</h2>
+ <div class="contactButtons">
+  <a class="byMail" href="mailto:${contactEmail}">${ico('mail',20)}이메일로 문의하기</a>
+  <a class="byKakao" href="https://pf.kakao.com/_XGbin/chat" target="_blank" rel="noopener noreferrer">${ico('chat',21)}카카오톡 채널로 문의하기</a>
+ </div>
+ <div class="contactEmail"><span id="creatorEmail">${contactEmail}</span><button type="button" data-do="copyEmail" aria-label="이메일 주소 복사">${ico('copy',15)}주소 복사</button></div>
  <div class="guideLinks"><a href="https://bookclub.questionschool.net/" target="_blank" rel="noopener">모두의 새벽 + 낭만북클럽 ↗</a><a href="https://www.actmindfully.com.au/" target="_blank" rel="noopener">ACT Mindfully ↗</a></div>
  </div></div>`;
 }
@@ -407,6 +416,17 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b)return;
  const d=b.dataset;
+ if(d.do==='copyEmail'){
+  const selectEmail=()=>{
+   const el=$('#creatorEmail');if(!el)return;
+   const selection=window.getSelection(),range=document.createRange();
+   range.selectNodeContents(el);selection.removeAllRanges();selection.addRange(range);
+   notify('선택된 이메일 주소를 복사해 주세요.');
+  };
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(contactEmail).then(()=>notify('이메일 주소를 복사했어요.'),selectEmail);
+  else selectEmail();
+  return;
+ }
  if(d.mode!=null){
   if(mode===+d.mode)return;
   setMode(+d.mode);
