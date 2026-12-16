@@ -91,35 +91,45 @@ function deal(btn){
  const origin=location.hash;
  setTimeout(()=>{dealing=false;if(origin===location.hash)location.hash=cardHref(c)},button&&!matchMedia('(prefers-reduced-motion:reduce)').matches?370:0)
 }
+const terms={
+ 'DRAIN':'drain','NAME':'name','LOVE':'love','ACT':'act','탈융합':'defusion','마음 읽기':'mindreading',
+ '가치':'values','수용':'acceptance','자기 온정':'compassion','닻':'anchor','단절':'drain','회피':'drain'
+};
+const termPattern=new RegExp(Object.keys(terms).join('|'),'g');
+function explain(str){
+ return text(str).replace(termPattern,t=>`<a class="gloss" href="#guide/${terms[t]}" title="${t} 뜻 보기">${t}</a>`);
+}
+let guideOrigin=null;
 function promptsFor(c){
  const [question,activity]=c.prompts[mode];
- return `<p class="question">${question}</p><div class="practice"><h2 lang="en"><span class="practiceMark"><img src="${schoolMark}" alt="질문예술학교" lang="ko" width="349" height="323"></span>${actionLabel}</h2><p>${activity}</p></div>`;
+ return `<p class="question">${explain(question)}</p><div class="practice"><h2 lang="en"><span class="practiceMark"><img src="${schoolMark}" alt="질문예술학교" lang="ko" width="349" height="323"></span><a class="actInfo" href="#guide/act" title="ACT와 LOVE 뜻 보기">${actionLabel}</a></h2><p>${explain(activity)}</p></div>`;
 }
 function detail(c){
  main.innerHTML=`<div class="detailPage">
   <div class="detailTop"><button class="plain" data-go="return">${ico('back',17)}${prevPage==='library'?'카드 모음':prevPage==='journal'?'실천 기록':'카드 뽑기'}</button>${chooseMode()}<button class="plain" data-do="share">${ico('share',18)}공유하기</button></div>
   <section class="opened" aria-label="선택한 카드"><div class="artpane">${pic(c.art)}<img src="./wordmark.svg" alt="ACT with Love"></div>
    <div class="reading"><div class="readhead">${topicTag(c)}<span>${pad(c.id)} / 52</span>${mark(c)}</div>
-    <h1>${c.title}</h1><p class="scene">${c.scene}</p>
+    <h1>${explain(c.title)}</h1><p class="scene">${explain(c.scene)}</p>
     <div id="prompts" aria-live="polite">${promptsFor(c)}</div>
-    <div class="readfoot"><span>${credit}</span> <span class="chapterTitle">${c.chapter}장 ${c.chapterTitle}</span></div>
+    <div class="readfoot"><span>${credit}</span></div>
    </div>
   </section>
   <div class="rowActions"><button class="primary" data-do="write">${ico('edit',18)}실천 기록하기</button><button class="outline" data-deal="random">${ico('shuffle')}다른 카드 뽑기</button><button class="outline" data-do="image">${ico('download')}이미지 저장</button></div>
  </div>`;
 }
+const chapters=Array.from(new Map(CARDS.map(c=>[c.chapter,c.chapterTitle])));
 function library(){
  main.innerHTML=`<div class="page"><div class="sectionHead"><h1>카드 모음</h1>${chooseMode()}</div>
- <div class="filters"><label class="search">${ico('search')}<input type="search" id="q" placeholder="카드, 장 제목, 내용 검색" aria-label="카드 검색" value="${text(query)}"></label>
- ${topicSelect()}<label class="select"><select data-filter="chapter" aria-label="한글판 장 선택"><option value="">전체 장</option>${Array.from({length:26},(_,i)=>`<option value="${i+1}" ${chapter==i+1?'selected':''}>${i+1}장</option>`).join('')}</select>${ico('down',15)}</label>
+ <div class="filters"><label class="search">${ico('search')}<input type="search" id="q" placeholder="질문, 제목, 내용 검색" aria-label="카드 검색" value="${text(query)}"></label>
+ ${topicSelect()}<label class="select"><select data-filter="chapter" aria-label="한글판 장 선택"><option value="">전체 장</option>${chapters.map(([num,title])=>`<option value="${num}" ${chapter===String(num)?'selected':''}>${num}장 ${title}</option>`).join('')}</select>${ico('down',15)}</label>
  <button class="outline savedOnly" data-do="saved" aria-pressed="${onlySaved}">${ico('save',16)}보관한 카드</button></div>
  <div id="matches"></div></div>`;
  results();
 }
 function results(){
  const norm=s=>s.normalize('NFC').replace(/\s/g,'').toLowerCase();
- const found=pool().filter(c=>(!chapter||+chapter===c.chapter)&&(!onlySaved||saved.has(c.id))&&norm([c.title,c.scene,c.chapter+'장',c.chapterTitle,topicName(c.topic),...c.prompts.flat()].join(' ')).includes(norm(query)));
- $('#matches').innerHTML=`<div class="count"><span role="status">${found.length}장</span>${chapter||query||onlySaved||topic!=='all'?'<button class="plain" data-do="reset">전체 보기</button>':''}</div>${found.length?`<div class="tiles">${found.map(c=>`<article class="tile"><a href="${cardHref(c)}"><small>${pad(c.id)}</small>${pic(c.art)}<b>${c.title}</b><span>${topics[c.topic][0]}　·　${c.chapter}장<em lang="en">${topics[c.topic][1]}</em></span></a>${mark(c)}</article>`).join('')}</div>`:`<p class="empty">${onlySaved&&!saved.size?'마음에 드는 카드의 책갈피를 누르면 여기에 모여요.':'조건에 맞는 카드가 없어요.'}</p>`}`;
+ const found=pool().filter(c=>(!chapter||+chapter===c.chapter)&&(!onlySaved||saved.has(c.id))&&norm([c.title,c.scene,c.chapter+'장',c.chapterTitle,topicName(c.topic),...c.prompts[mode]].join(' ')).includes(norm(query)));
+ $('#matches').innerHTML=`<div class="count"><span role="status">${found.length}장</span>${chapter||query||onlySaved||topic!=='all'?'<button class="plain" data-do="reset">전체 보기</button>':''}</div>${found.length?`<div class="tiles">${found.map(c=>`<article class="tile"><a href="${cardHref(c)}">${pic(c.art)}<b class="tileQuestion">${c.prompts[mode][0]}</b></a>${mark(c)}</article>`).join('')}</div>`:`<p class="empty">${onlySaved&&!saved.size?'마음에 드는 카드의 책갈피를 누르면 여기에 모여요.':'조건에 맞는 카드가 없어요.'}</p>`}`;
 }
 
 const safety='개인적인 이야기는 편한 만큼만 나누세요. 누구든 질문을 건너뛰거나 대화를 멈출 수 있습니다.';
@@ -140,23 +150,60 @@ function journal(){
   `<div class="empty paper">${pic(6)}<h2>아직 기록이 없어요.</h2><p>카드를 읽고 떠오른 마음이나 해 본 일을 적어 보세요.</p><a href="#draw" class="primary">${ico('cards')}카드 뽑으러 가기</a></div>`}
  </div>`
 }
+const drain=[
+ ['단절','Disconnection','소중한 사람이 말을 건네는데 휴대폰을 보느라 목소리의 떨림을 놓쳐요.'],
+ ['반응하기','Reactivity','서운함이 치밀자 생각할 틈도 없이 “넌 항상 그래”라고 쏘아붙여요.'],
+ ['회피','Avoidance','어색해질까 봐 꼭 나누고 싶던 이야기를 꺼낼 때마다 다른 화제로 돌려요.'],
+ ['생각에 빠지기','Inside your mind','답장이 늦었을 뿐인데 ‘나를 피하는 게 분명해’라는 생각을 사실로 받아들여요.'],
+ ['가치를 소홀히 하기','Neglecting values','평소에는 존중을 중요하게 여기면서도 말싸움에서 이기려고 상대를 비웃어요.']
+];
+const nameSteps=[
+ ['알아차리기','Notice','목이 답답하고 어깨가 굳어 있는 걸 느껴요.'],
+ ['인정하기','Acknowledge','“지금 서운한 마음이 있구나” 하고 이름을 붙여요.'],
+ ['공간 만들기','Make space','숨을 쉬면서 그 느낌이 잠시 머물러도 괜찮다고 스스로에게 말해요.'],
+ ['알아차림 넓히기','Expand awareness','그 느낌과 함께 발바닥의 감각, 주변의 소리, 눈앞의 사람까지 다시 느껴 봐요.']
+];
+const wordRows=list=>`<dl class="examples">${list.map(([ko,en,eg])=>`<div><dt><b aria-hidden="true">${en[0]}</b>${ko} <i lang="en">${en}</i></dt><dd>${eg}</dd></div>`).join('')}</dl>`;
+const words=[
+ ['values','가치','관계에서 내가 어떤 사람으로 행동하고 싶은지를 가리켜요. “오늘 꼭 화해하기”가 목표라면, 의견이 다를 때도 상대의 말을 끝까지 들어 주는 존중은 가치예요.'],
+ ['acceptance','수용','지금 느끼는 감정이나 당장 바꾸기 어려운 현실을 있는 그대로 인정하는 일이에요. 속상함을 인정하면서도 “그런 말은 멈춰 줘”라고 선을 그을 수 있어요.'],
+ ['defusion','탈융합','마음에 떠오른 생각을 한 걸음 떨어져 바라보는 연습이에요. “날 무시해”를 “지금 무시당했다는 생각이 드네”로 바꿔 말하면 실제로 무슨 일이 있었는지 물어볼 틈이 생겨요.'],
+ ['mindreading','마음 읽기','확인하기 전에 상대의 속마음을 이미 안다고 여기는 습관이에요. “내 얘기가 지루한가 봐”라는 생각이 들면 “지금 더 이야기해도 괜찮아?”라고 물어볼 수 있어요.'],
+ ['anchor','닻 내리기','감정이 크게 일 때 발바닥이 바닥에 닿는 느낌, 숨의 움직임, 주변 소리에 주의를 돌리는 연습이에요. 여전히 화가 나 있어도 다음 말을 고를 수 있어요.'],
+ ['compassion','자기 온정','힘든 순간에 소중한 친구에게 하듯 나 자신을 대하는 태도예요. 실수한 날에는 “많이 당황했지. 누구나 그럴 수 있어. 지금 바로잡을 수 있는 일부터 해 보자”라고 말해 보세요.']
+];
 function guide(){
  main.innerHTML=`<div class="page narrow"><div class="sectionHead"><h1>사용 안내</h1><a class="plain" href="#draw">카드 뽑기 ${ico('arrow')}</a></div>
- <div class="paper guide"><h2>한 장을 세 가지 방식으로</h2>
+ ${guideOrigin?`<div class="guideBack"><a class="outline" href="${guideOrigin.hash}">${ico('back',16)}보던 카드로 돌아가기</a></div>`:''}
+ <div class="paper guide">
+ <div class="wordNav" role="group" aria-label="용어 바로가기"><strong>용어 바로가기</strong>${[['act','ACT'],['love','LOVE'],['drain','DRAIN'],['name','NAME'],['words','낯선 말 풀이']].map(([key,label])=>`<a href="#guide/${key}">${label}</a>`).join('')}</div>
+ <h2 class="firstGuide">한 장을 세 가지 방식으로</h2>
  <p>먼저 모드를 고르고, 마음이 가는 그림을 누르세요. 어떤 그림을 눌러도 선택한 주제 안에서 무작위로 한 장을 뽑습니다. 펼친 카드에서도 모드를 바꿀 수 있어요.</p>
  <ul><li><b>개인 성찰</b>　질문에 답한 뒤 ‘${actionLabel}’에서 제안하는 일을 시도해 보세요.</li>
  <li><b>커플 대화</b>　한 사람씩 번갈아 말하고, 상대의 말을 들은 그대로 되짚어 보세요.</li>
  <li><b>그룹 대화</b>　친구, 가족, 처음 만난 사람들과도 사랑에 관해 이야기할 수 있어요. 책을 미리 읽을 필요는 없습니다. 같은 카드를 열고 마음에 남는 장면을 하나씩 나눠 보세요.</li></ul>
  <p>사랑 대화 모임에서는 한 사람이 이야기를 마칠 때까지 기다려 주세요. 조언을 건네기 전에 어떤 말이 마음에 남았는지 먼저 들려주세요. 자신의 경험 대신 상상한 인물의 이야기로 참여해도 좋습니다.</p>
  <p class="notice">${safety} 위협이나 폭력이 있는 상황에서는 함께하는 연습을 멈추고 자신의 안전을 먼저 살피세요.</p>
- <h2>LOVE의 네 가지 실천</h2>
- <p>러스 해리스는 관계에서 연습할 네 가지 행동의 영어 첫 글자를 모아 LOVE라고 부릅니다. 한 장면에서도 네 가지를 함께 연습할 수 있어요. 한글판 26개 장과 연결되는 카드가 두 장씩 있어요. 아래에서 주제를 고르면 그 실천에 초점을 맞춘 카드 13장을 볼 수 있습니다.</p>
+ <h2 id="act" tabindex="-1">ACT란 무엇인가요?</h2>
+ <p><b>ACT</b>는 수용전념치료(<span lang="en">Acceptance and Commitment Therapy</span>)의 줄임말로 ‘액트’라고 읽어요. 이 카드에서는 마음이 불편한 순간에도 그 감정을 알아차리고, 내가 소중히 여기는 방향으로 행동하는 연습을 합니다.</p>
+ <p>예를 들어 서운한 마음이 남아 있어도, 상대를 존중하고 싶다면 “내가 제대로 이해했는지 한번 말해 봐도 될까?”라고 물을 수 있어요. 카드의 <b>ACT with LOVE</b>에는 이렇게 직접 해 볼 일을 담았습니다.</p>
+ <h2 id="love" tabindex="-1">LOVE의 네 가지 실천</h2>
+ <p>러스 해리스는 관계에서 연습할 네 가지 행동의 영어 첫 글자를 모아 LOVE라고 부릅니다. 한 장면에서도 네 가지를 함께 연습할 수 있어요. 카드 모음에서 장 제목을 고르면 해당 장의 질문을 찾을 수 있어요. 아래에서 주제를 고르면 그 실천에 초점을 맞춘 카드 13장을 볼 수 있습니다.</p>
  ${Object.entries(topics).map(([t,v])=>`<button class="topicline" data-topic="${t}">${topicTag({topic:t})}<div><p>${v[2]}</p></div>${ico('arrow',16)}</button>`).join('')}
  <aside class="wordNote"><h3>책과 카드의 표현이 조금 달라요</h3>
  <p>누구나 일상적인 말로 사랑을 이야기할 수 있도록 한글판 4장에 나오는 번역어를 조금 풀어 썼습니다. 영어 표현은 그대로 두었습니다.</p>
  <table><thead><tr><th>LOVE</th><th>한글판</th><th>사랑 대화 카드</th></tr></thead><tbody>
  ${Object.entries(topics).map(([t,v],i)=>`<tr><th scope="row" lang="en">${v[1]}</th><td>${['그대로 놔두기','개방하기','가치 부여하기','전념하기'][i]}</td><td>${v[0]}</td></tr>`).join('')}
  </tbody></table></aside>
+ <h2 id="drain" tabindex="-1">DRAIN이란 무엇인가요?</h2>
+ <p>영어 <i lang="en">drain</i>은 ‘기운을 빼다’라는 뜻이 있어요. 러스 해리스는 관계에서 친밀감과 활력을 조금씩 앗아가는 다섯 가지 습관을 영어 첫 글자로 묶어 <b>DRAIN</b>이라고 불렀습니다.</p>
+ ${wordRows(drain)}
+ <p class="notice"><b>내가 바꿀 수 있는 한 가지</b><br>답장이 없어 ‘날 피하네’라는 생각에 빠지고(I) 따지는 문자를 보내려는 순간(R)을 떠올려 보세요. 잠시 멈춰 서운함을 알아차리고 “언제 통화하면 좋을까?”라고 물을 수 있어요. 이처럼 내 습관을 발견한 자리에서 <a href="#guide/love">LOVE의 네 가지 실천</a>을 시작할 수 있습니다.</p>
+ <h2 id="name" tabindex="-1">NAME으로 감정 살피기</h2>
+ <p>NAME은 감정이 올라올 때 차례로 해 볼 네 가지 행동의 첫 글자입니다. 가까운 사람이 중요한 약속을 잊어버린 순간을 예로 들어 볼게요.</p>
+ ${wordRows(nameSteps)}
+ <h2 id="words" tabindex="-1">낯선 말 풀이</h2>
+ <dl class="definitions">${words.map(([key,title,desc])=>`<div><dt id="${key}" tabindex="-1">${title}</dt><dd>${desc}</dd></div>`).join('')}</dl>
  <h2>카드와 기록 보관하기</h2>
  <p>카드의 책갈피를 눌러 보관하거나 이미지로 저장할 수 있습니다. 실천 기록과 책갈피는 현재 기기의 이 브라우저에만 저장됩니다. 공용 기기에 민감한 내용을 남기지 마세요. 브라우저 데이터를 지우기 전에는 ‘실천 기록’의 ‘기록 관리’에서 백업을 받아 두세요.</p>
  <h2 id="creators">이 카드를 만든 사람들</h2>
@@ -309,7 +356,7 @@ async function saveImage(c,n){
   ctx.fillText(actionLabel,(canvas.width+markSize+gap)/2,y);
   y+=62;
   for(const t of steps){put(t,y,actFont,'#404861');y+=52}
-  const source=credit+' '+c.chapter+'장 '+c.chapterTitle;
+  const source=credit;
   ctx.font='400 28px sans-serif';
   const refSize=Math.min(28,Math.floor(28*900/ctx.measureText(source).width));
   put(source,1343,'400 '+refSize+'px sans-serif','#586880');
@@ -324,6 +371,9 @@ function render(){
  dealing=false;
  if(pop.open)pop.close();
  let [page,id,m]=location.hash.slice(1).split('/');
+ const prior=guideOrigin;
+ if(page==='guide'&&current)guideOrigin={hash:cardHref(current),scroll:window.scrollY};
+ if(page!=='guide')guideOrigin=null;
  let c=CARDS.find(x=>x.id===Number(id));
  if(page==='card'&&c){
   prevPage=['library','journal','draw'].includes(view)?view:prevPage;
@@ -339,11 +389,20 @@ function render(){
  view=page;
  document.title=(current?current.title+' · ':'')+'사랑 대화 카드 · ACT with LOVE';
  $('nav').innerHTML=nav.map(([path,label,k])=>`<a href="#${path}" ${(current?'draw':view)===path?'aria-current="page"':''}>${ico(k,18)}${label}</a>`).join('');
- window.scrollTo(0,view==='library'?libScroll:0);
- main.focus({preventScroll:true});
+ const toTerm=view==='guide'&&id&&document.getElementById(id);
+ if(toTerm&&toTerm.closest('.guide')){
+  toTerm.focus({preventScroll:true});
+  const position=()=>{if(toTerm.isConnected)toTerm.scrollIntoView({block:'start'})};
+  position();document.fonts.ready.then(position);
+ }else{
+  window.scrollTo(0,view==='library'?libScroll:prior?.hash===location.hash?prior.scroll:0);
+  main.focus({preventScroll:true});
+ }
 }
 function resetLib(){query='';chapter='';onlySaved=false;topic='all'}
 document.addEventListener('click',e=>{
+ const link=e.target.closest('a[href^="#guide/"]');
+ if(link&&link.hash===location.hash){e.preventDefault();render();return}
  if(e.target.closest('a.skip')){e.preventDefault();main.focus();return}
  const b=e.target.closest('button');
  if(!b)return;
