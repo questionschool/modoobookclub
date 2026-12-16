@@ -14,19 +14,20 @@
 <meta property="og:description" content="더 좋은 관계를 위해 수용전념치료(ACT)를 바탕으로 개발한 대화용 질문 카드입니다. 52장의 질문으로 서로의 마음을 이해하고 사랑을 행동으로 옮겨 보세요.">
 <meta property="og:site_name" content="모두의 새벽 + 낭만북클럽">
 <meta property="og:url" content="https://bookclub.questionschool.net/act-with-love-cards/">
-<meta property="og:image" content="https://bookclub.questionschool.net/act-with-love-cards/share.jpg">
+<meta property="og:image" content="https://bookclub.questionschool.net/act-with-love-cards/share.jpg?v=11">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:title" content="사랑 대화 질문 카드">
 <meta name="twitter:description" content="더 좋은 관계를 위해 수용전념치료(ACT)를 바탕으로 개발한 대화용 질문 카드입니다. 52장의 질문으로 서로의 마음을 이해하고 사랑을 행동으로 옮겨 보세요.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://bookclub.questionschool.net/act-with-love-cards/share.jpg">
+<meta name="twitter:image" content="https://bookclub.questionschool.net/act-with-love-cards/share.jpg?v=11">
 <link rel="preload" href="./motifs.webp" as="image">
 <link rel="preload" href="./paper.webp" as="image">
-<link rel="preload" href="./serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./serif.woff2?v=11" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/svg+xml" href="./heart.svg">
-<link rel="stylesheet" href="./style.css?v=10">
+<link rel="stylesheet" href="./style.css?v=11">
 <script defer src="./cards.js?v=10"></script>
-<script defer src="./app.js?v=10"></script>
+<script defer src="./app.js?v=11"></script>
+<script defer src="./counts.js?v=11"></script>
 </head>
 <body>
 <a href="#main" class="skip">본문으로</a>
@@ -35,6 +36,16 @@
  <nav aria-label="주 메뉴"></nav>
 </div></header>
 <main id="main" tabindex="-1"><noscript>카드를 뽑으려면 브라우저에서 자바스크립트를 켜 주세요.</noscript></main>
+<footer class="totals" aria-label="카드 사이트 이용 통계">
+ <div class="totalsLine">
+  <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 6"/></svg>누적 방문자 <b data-total="visitors">–</b>명</span>
+  <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2"/></svg>공유 <b data-total="shares">–</b>회</span>
+ </div>
+ <span id="countsStatus" role="status"></span>
+ <details><summary>집계 기준</summary>
+  <p>이 브라우저에서 처음 방문할 때 한 번 셉니다. 다른 기기나 브라우저를 쓰거나 저장된 데이터를 지우면 새 방문자로 집계됩니다. 카드 링크를 복사하거나 기기의 공유 기능으로 전달하면 공유 수가 늘어납니다. 이미지 저장은 제외합니다. 실천 기록과 보관 목록은 전송하지 않습니다.</p>
+ </details>
+</footer>
 <dialog id="popup" aria-labelledby="popTitle"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 </body></html>

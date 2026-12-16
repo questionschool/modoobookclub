@@ -72,7 +72,7 @@ function drawPage(){
  main.innerHTML=`<div class="landing">
   <div class="intro">
    <h1><img class="wordmark" src="./wordmark.svg" alt="ACT with Love Card" width="590" height="147"></h1>
-   <p>사랑을 행동으로 옮기는 52장의 실천 카드</p>
+   <p class="subtitle"><span>사랑을 향해 다가서는 대화를 위한</span> <span>52장의 질문 카드</span></p>
   </div>
   ${chooseMode()}
   <div class="stage">${wave}
@@ -172,19 +172,51 @@ const nameSteps=[
  ['알아차림 넓히기','Expand awareness','그 느낌과 함께 발바닥의 감각, 주변의 소리, 눈앞의 사람까지 다시 느껴 봐요.']
 ];
 const wordRows=list=>`<dl class="examples">${list.map(([ko,en,eg])=>`<div><dt><b aria-hidden="true">${en[0]}</b>${ko} <i lang="en">${en}</i></dt><dd>${eg}</dd></div>`).join('')}</dl>`;
+const hexProcesses=[
+ ['현재 순간에 머물기','Contact with the Present Moment','지금 보고 듣고 느끼는 것에 주의를 돌려요. 마음이 다른 곳으로 가면 몇 번이든 돌아와도 돼요.','화면에 보이는 건 내가 보낸 메시지와 보낸 시각이에요. 휴대폰을 쥔 손에 힘이 들어가 있네요.','지금 내 눈에 보이는 것과 몸에서 느껴지는 것은 무엇인가요?',3],
+ ['가치','Values','내가 관계에서 어떤 태도로 살아가고 싶은지 정해요. 가치는 매 순간 다시 선택할 수 있는 방향이에요.','나는 속마음을 솔직히 말하고 싶어요. 상대에게도 답할 시간을 주고 싶고요.','기다리는 이 시간에 어떤 태도를 지키고 싶은가요?',14],
+ ['전념 행동','Committed Action','가치에 맞는 구체적인 행동을 정하고 실천해요. 해 보니 잘 맞지 않으면 방법을 조정해요.','저녁까지 기다려 본 뒤, 여전히 대화가 필요하면 “나한테 중요한 이야기라서 그래. 언제 통화하면 좋을까?”라고 물어봐요.','내가 고른 태도를 오늘 어떤 말이나 행동으로 보여 줄 수 있을까요?',31],
+ ['맥락으로서의 자기','Self-as-Context','생각과 감정이 변하는 동안에도 그 변화를 알아차릴 수 있는 나의 관점을 경험해요.','아까는 서운했고 지금은 걱정이 돼요. 두 마음이 오고 가는 걸 내가 바라보고 있어요.','아까부터 지금까지 내 안에 어떤 마음들이 다녀갔나요?',48],
+ ['인지적 탈융합','Cognitive Defusion','떠오른 생각을 생각으로 바라봐요. 그 말을 얼마나 믿고 어떻게 행동할지 선택할 여지가 생겨요.','“나를 무시하네”라는 말 앞에 “지금 내 마음에 이런 생각이 떠올랐어”를 붙여서 천천히 읽어 봐요.','내가 상대의 의도라고 단정한 생각은 무엇인가요?',18],
+ ['수용','Acceptance','불편한 감정과 몸의 감각이 잠시 머물 자리를 내줘요. 그러면서도 원하는 것을 말하거나 필요한 선을 그을 수 있어요.','가슴이 답답해요. “답장을 기다리는 게 참 서운하구나” 하고 인정하며 숨을 천천히 내쉬어요.','이 마음을 잠깐 그대로 느껴 본다면 어디에서 가장 또렷한가요?',24]
+];
+function hexPanel(i){
+ const [ko,en,meaning,scene,question,card]=hexProcesses[i], c=CARDS[card-1];
+ return `<h3>${ko} <i lang="en">${en}</i></h3><p>${meaning}</p><p class="hexScene">${scene}</p><p class="hexQuestion">${question}</p><a href="${cardHref(c)}">${pad(c.id)}　${c.title} ${ico('arrow',16)}</a>`;
+}
+function hexModel(){
+ return `<h2 id="hexaflex" tabindex="-1">ACT의 여섯 가지 핵심 과정</h2>
+ <p><b>심리적 유연성</b>은 지금 내 마음을 알아차리고, 상황에 맞게 행동을 선택해 내가 소중히 여기는 방향으로 나아가는 힘이에요. <b>헥사플렉스</b>(<span lang="en">Hexaflex</span>)는 이 힘을 기르는 여섯 가지 과정이 어떻게 이어지는지 보여 주는 모형이에요.</p>
+ <div class="hexIntro"><b>답장을 기다리는 동안</b><p>소중한 사람에게 마음을 담은 메시지를 보냈는데 아직 답이 없어요. 육각형에서 마음이 가는 말을 눌러 보세요. 어느 쪽에서 시작해도 좋아요.</p></div>
+ <div class="hexModel" role="group" aria-label="헥사플렉스의 여섯 가지 과정">
+  <svg viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true" fill="none">
+   <path d="M300 40 498 120 498 280 300 360 102 280 102 120Z" stroke="#9fb9d6" stroke-width="2.5"/>
+   <path d="M300 40 498 280 102 280Z M300 360 102 120 498 120Z M300 40V360 M102 120 498 280 M102 280 498 120" stroke="#c5d8ec" stroke-width="1.7"/>
+  </svg>
+  <div class="hexHeart"><b>심리적 유연성</b><i lang="en">Psychological<br> Flexibility</i></div>
+  ${hexProcesses.map(([ko],i)=>`<button type="button" data-hex="${i}" aria-controls="hexPanel" aria-pressed="${i===0}">${ko}</button>`).join('')}
+ </div>
+ <div id="hexPanel" aria-live="polite" aria-atomic="true">${hexPanel(0)}</div>
+ <p class="hexRef">더 알아보기　<a href="https://contextualscience.org/six_core_processes_act" target="_blank" rel="noopener noreferrer">맥락행동과학회의 ACT 여섯 가지 핵심 과정 ↗</a></p>`;
+}
 const words=[
- ['values','가치','관계에서 내가 어떤 사람으로 행동하고 싶은지를 가리켜요. “오늘 꼭 화해하기”가 목표라면, 의견이 다를 때도 상대의 말을 끝까지 들어 주는 존중은 가치예요.'],
- ['acceptance','수용','지금 느끼는 감정이나 당장 바꾸기 어려운 현실을 있는 그대로 인정하는 일이에요. 속상함을 인정하면서도 “그런 말은 멈춰 줘”라고 선을 그을 수 있어요.'],
- ['defusion','탈융합','마음에 떠오른 생각을 한 걸음 떨어져 바라보는 연습이에요. “날 무시해”를 “지금 무시당했다는 생각이 드네”로 바꿔 말하면 실제로 무슨 일이 있었는지 물어볼 틈이 생겨요.'],
- ['mindreading','마음 읽기','확인하기 전에 상대의 속마음을 이미 안다고 여기는 습관이에요. “내 얘기가 지루한가 봐”라는 생각이 들면 “지금 더 이야기해도 괜찮아?”라고 물어볼 수 있어요.'],
- ['anchor','닻 내리기','감정이 크게 일 때 발바닥이 바닥에 닿는 느낌, 숨의 움직임, 주변 소리에 주의를 돌리는 연습이에요. 여전히 화가 나 있어도 다음 말을 고를 수 있어요.'],
- ['compassion','자기 온정','힘든 순간에 소중한 친구에게 하듯 나 자신을 대하는 태도예요. 실수한 날에는 “많이 당황했지. 누구나 그럴 수 있어. 지금 바로잡을 수 있는 일부터 해 보자”라고 말해 보세요.']
+ ['mindfulness','Mindfulness','마음챙김','지금 일어나는 일에 호기심을 갖고 주의를 기울이는 태도예요. 상대의 말을 들으며 반박할 문장을 준비하고 있었다면 그걸 알아차리고 다시 상대의 목소리에 귀를 기울여 봐요.'],
+ ['fusion','Cognitive Fusion','인지적 융합','머릿속 말이 사실처럼 느껴져 그대로 행동하는 상태예요. “또 싸울 거야”라는 생각 하나로 대화할 기회마저 닫아 버릴 때를 떠올려 보세요.'],
+ ['avoidance','Experiential Avoidance','경험 회피','불편한 감정이나 기억을 피하려는 노력이 중요한 일을 가로막을 때가 있어요. 미안함을 느끼기 싫어서 사과를 미룰수록 서로 멀어지는 경우예요.'],
+ ['choice','Choice Point','선택 지점','어떤 행동을 할지 고를 수 있는 순간이에요. 비꼬는 답장을 보내기 직전, 한 번 멈추고 내가 원하는 관계에 가까워지는 쪽을 찾아봐요.'],
+ ['workability','Workability','효과성','지금 하는 행동이 원하는 관계를 만드는 데 실제로 도움이 되는지 살피는 거예요. “큰 소리를 내면 당장은 조용해지지만, 나중에도 서로 마음을 털어놓을 수 있을까?”라고 물어보세요.'],
+ ['values','Values','가치','관계에서 내가 어떤 사람으로 행동하고 싶은지를 가리켜요. “오늘 꼭 화해하기”가 목표라면, 의견이 다를 때도 상대의 말을 끝까지 들어 주는 존중은 가치예요.'],
+ ['acceptance','Acceptance','수용','지금 느끼는 감정이나 당장 바꾸기 어려운 현실을 있는 그대로 인정하는 일이에요. 속상함을 인정하면서도 “그런 말은 멈춰 줘”라고 선을 그을 수 있어요.'],
+ ['defusion','Cognitive Defusion','탈융합','마음에 떠오른 생각을 한 걸음 떨어져 바라보는 연습이에요. “날 무시해”를 “지금 무시당했다는 생각이 드네”로 바꿔 말하면 실제로 무슨 일이 있었는지 물어볼 틈이 생겨요.'],
+ ['mindreading','Mind Reading','마음 읽기','확인하기 전에 상대의 속마음을 이미 안다고 여기는 습관이에요. “내 얘기가 지루한가 봐”라는 생각이 들면 “지금 더 이야기해도 괜찮아?”라고 물어볼 수 있어요.'],
+ ['anchor','Dropping Anchor','닻 내리기','감정이 크게 일 때 발바닥이 바닥에 닿는 느낌, 숨의 움직임, 주변 소리에 주의를 돌리는 연습이에요. 여전히 화가 나 있어도 다음 말을 고를 수 있어요.'],
+ ['compassion','Self-Compassion','자기 온정','힘든 순간에 소중한 친구에게 하듯 나 자신을 대하는 태도예요. 실수한 날에는 “많이 당황했지. 누구나 그럴 수 있어. 지금 바로잡을 수 있는 일부터 해 보자”라고 말해 보세요.']
 ];
 function guide(){
  main.innerHTML=`<div class="page narrow"><div class="sectionHead"><h1>사용 안내</h1><div class="guideActions"><a class="plain jumpContact" href="#guide/contact">${ico('mail',17)}제작자 문의</a><a class="plain" href="#draw">카드 뽑기 ${ico('arrow')}</a></div></div>
  ${guideOrigin?`<div class="guideBack"><a class="outline" href="${guideOrigin.hash}">${ico('back',16)}보던 카드로 돌아가기</a></div>`:''}
  <div class="paper guide">
- <div class="wordNav" role="group" aria-label="용어 바로가기"><strong>용어 바로가기</strong>${[['act','ACT'],['love','LOVE'],['drain','DRAIN'],['name','NAME'],['words','낯선 말 풀이']].map(([key,label])=>`<a href="#guide/${key}">${label}</a>`).join('')}</div>
+ <div class="wordNav" role="group" aria-label="용어 바로가기"><strong>용어 바로가기</strong>${[['act','ACT'],['hexaflex','헥사플렉스'],['love','LOVE'],['drain','DRAIN'],['name','NAME'],['words','낯선 말 풀이']].map(([key,label])=>`<a href="#guide/${key}">${label}</a>`).join('')}</div>
  <h2 class="firstGuide">한 장을 세 가지 방식으로</h2>
  <p>먼저 모드를 고르고, 마음이 가는 그림을 누르세요. 어떤 그림을 눌러도 선택한 주제 안에서 무작위로 한 장을 뽑습니다. 펼친 카드에서도 모드를 바꿀 수 있어요.</p>
  <ul><li><b>개인 성찰</b>　질문에 답한 뒤 ‘${actionLabel}’에서 제안하는 일을 시도해 보세요.</li>
@@ -195,6 +227,7 @@ function guide(){
  <h2 id="act" tabindex="-1">ACT란 무엇인가요?</h2>
  <p><b>ACT</b>는 수용전념치료(<span lang="en">Acceptance and Commitment Therapy</span>)의 줄임말로 ‘액트’라고 읽어요. 이 카드에서는 마음이 불편한 순간에도 그 감정을 알아차리고, 내가 소중히 여기는 방향으로 행동하는 연습을 합니다.</p>
  <p>예를 들어 서운한 마음이 남아 있어도, 상대를 존중하고 싶다면 “내가 제대로 이해했는지 한번 말해 봐도 될까?”라고 물을 수 있어요. 카드의 <b>ACT with LOVE</b>에는 이렇게 직접 해 볼 일을 담았습니다.</p>
+ ${hexModel()}
  <h2 id="love" tabindex="-1">LOVE의 네 가지 실천</h2>
  <p>러스 해리스는 관계에서 연습할 네 가지 행동의 영어 첫 글자를 모아 LOVE라고 부릅니다. 한 장면에서도 네 가지를 함께 연습할 수 있어요. 카드 모음에서 장 제목을 고르면 해당 장의 질문을 찾을 수 있어요. 아래에서 주제를 고르면 그 실천에 초점을 맞춘 카드 13장을 볼 수 있습니다.</p>
  ${Object.entries(topics).map(([t,v])=>`<button class="topicline" data-topic="${t}">${topicTag({topic:t})}<div><p>${v[2]}</p></div>${ico('arrow',16)}</button>`).join('')}
@@ -211,7 +244,7 @@ function guide(){
  <p>NAME은 감정이 올라올 때 차례로 해 볼 네 가지 행동의 첫 글자입니다. 가까운 사람이 중요한 약속을 잊어버린 순간을 예로 들어 볼게요.</p>
  ${wordRows(nameSteps)}
  <h2 id="words" tabindex="-1">낯선 말 풀이</h2>
- <dl class="definitions">${words.map(([key,title,desc])=>`<div><dt id="${key}" tabindex="-1">${title}</dt><dd>${desc}</dd></div>`).join('')}</dl>
+ <dl class="definitions">${words.map(([key,en,title,desc])=>`<div><dt id="${key}" tabindex="-1">${title} <i lang="en">${en}</i></dt><dd>${desc}</dd></div>`).join('')}</dl>
  <h2>카드와 기록 보관하기</h2>
  <p>카드의 책갈피를 눌러 보관하거나 이미지로 저장할 수 있습니다. 실천 기록과 책갈피는 현재 기기의 이 브라우저에만 저장됩니다. 공용 기기에 민감한 내용을 남기지 마세요. 브라우저 데이터를 지우기 전에는 ‘실천 기록’의 ‘기록 관리’에서 백업을 받아 두세요.</p>
  <h2 id="creators">이 카드를 만든 사람들</h2>
@@ -225,7 +258,7 @@ function guide(){
   <a class="byKakao" href="https://pf.kakao.com/_XGbin/chat" target="_blank" rel="noopener noreferrer">${ico('chat',21)}카카오톡 채널로 문의하기</a>
  </div>
  <div class="contactEmail"><span id="creatorEmail">${contactEmail}</span><button type="button" data-do="copyEmail" aria-label="이메일 주소 복사">${ico('copy',15)}주소 복사</button></div>
- <div class="guideLinks"><a href="https://bookclub.questionschool.net/" target="_blank" rel="noopener">모두의 새벽 + 낭만북클럽 ↗</a><a href="https://www.actmindfully.com.au/" target="_blank" rel="noopener">ACT Mindfully ↗</a></div>
+ <div class="guideLinks"><a href="https://questionschool.net/" target="_blank" rel="noopener noreferrer">질문예술학교 ↗</a><a href="https://bookclub.questionschool.net/" target="_blank" rel="noopener">모두의 새벽 + 낭만북클럽 ↗</a><a href="https://www.actmindfully.com.au/" target="_blank" rel="noopener">ACT Mindfully ↗</a></div>
  </div></div>`;
 }
 function modal(title,content){
@@ -297,11 +330,11 @@ function share(){
  <button class="opt" data-do="image">${ico('download')}카드 이미지 저장</button><div class="fine" id="shareHint"></div>`);
  $('#shareUrl').onclick=e=>e.target.select();
  $('#copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(href);pop.close();notify('카드 링크를 복사했어요.')}
+  try{await navigator.clipboard.writeText(href);pop.close();notify('카드 링크를 복사했어요.');window.addCardShare?.()}
   catch{$('#shareUrl').select();$('#shareHint').textContent='위 주소를 복사해 주세요.'}
  };
  if($('#nativeShare'))$('#nativeShare').onclick=async()=>{
-  try{await navigator.share({title:siteName,text:siteDescription,url:href});pop.close()}catch(e){if(e.name!=='AbortError')$('#shareHint').textContent='링크 복사를 이용해 주세요.'}
+  try{await navigator.share({title:siteName,text:siteDescription,url:href});pop.close();window.addCardShare?.()}catch(e){if(e.name!=='AbortError')$('#shareHint').textContent='링크 복사를 이용해 주세요.'}
  };
 }
 
@@ -421,6 +454,15 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b)return;
  const d=b.dataset;
+ if(d.hex!==undefined){
+  $$('[data-hex]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+  const panel=$('#hexPanel');
+  panel.innerHTML=hexPanel(+d.hex);
+  if(panel.getBoundingClientRect().top>innerHeight-165){
+   $('.hexModel').scrollIntoView({block:'start'});
+  }
+  return;
+ }
  if(d.do==='copyEmail'){
   const selectEmail=()=>{
    const el=$('#creatorEmail');if(!el)return;
