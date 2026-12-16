@@ -1,4 +1,6 @@
 'use strict';
+const siteName=document.querySelector('meta[property="og:title"]').content;
+const siteDescription=document.querySelector('meta[name="description"]').content;
 const contactEmail='thomas@questionschool.net';
 const icons={
  mail:'<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6 8.5 7 8.5-7"/>',
@@ -195,7 +197,7 @@ function guide(){
  ${Object.entries(topics).map(([t,v])=>`<button class="topicline" data-topic="${t}">${topicTag({topic:t})}<div><p>${v[2]}</p></div>${ico('arrow',16)}</button>`).join('')}
  <aside class="wordNote"><h3>책과 카드의 표현이 조금 달라요</h3>
  <p>누구나 일상적인 말로 사랑을 이야기할 수 있도록 한글판 4장에 나오는 번역어를 조금 풀어 썼습니다. 영어 표현은 그대로 두었습니다.</p>
- <table><thead><tr><th>LOVE</th><th>한글판</th><th>사랑 대화 카드</th></tr></thead><tbody>
+ <table><thead><tr><th>LOVE</th><th>한글판</th><th>사랑 대화 질문 카드</th></tr></thead><tbody>
  ${Object.entries(topics).map(([t,v],i)=>`<tr><th scope="row" lang="en">${v[1]}</th><td>${['그대로 놔두기','개방하기','가치 부여하기','전념하기'][i]}</td><td>${v[0]}</td></tr>`).join('')}
  </tbody></table></aside>
  <h2 id="drain" tabindex="-1">DRAIN이란 무엇인가요?</h2>
@@ -210,7 +212,7 @@ function guide(){
  <h2>카드와 기록 보관하기</h2>
  <p>카드의 책갈피를 눌러 보관하거나 이미지로 저장할 수 있습니다. 실천 기록과 책갈피는 현재 기기의 이 브라우저에만 저장됩니다. 공용 기기에 민감한 내용을 남기지 마세요. 브라우저 데이터를 지우기 전에는 ‘실천 기록’의 ‘기록 관리’에서 백업을 받아 두세요.</p>
  <h2 id="creators">이 카드를 만든 사람들</h2>
- <p>사랑 대화 카드는 러스 해리스의 『행동으로 사랑하라』를 바탕으로 합니다.</p>
+ <p>사랑 대화 질문 카드는 러스 해리스의 『행동으로 사랑하라』를 바탕으로 합니다.</p>
  <p>모두의 심리상담사 <strong>농담</strong>과 질문술사 <strong>지평</strong>이 <strong>모두의 새벽 + 낭만북클럽</strong> 낭독모임 멤버들과 대화하며 함께 만들어 가고 있습니다.</p>
  <p>다양한 관계에서 겪는 일을 함께 나눌 수 있도록 장면과 질문, 실천을 새로 썼습니다. 이 카드는 비공식 대화 자료이며 전문적인 상담을 대신하지 않습니다.</p>
  <p class="credits">삽화는 AI를 활용해 제작했고, 글꼴은 <a href="./OFL.txt" target="_blank" rel="noopener">Noto Serif KR</a>을 사용했습니다.</p>
@@ -280,12 +282,12 @@ function backup(){
    const notes=Array.from(combined.values()),stars=new Set([...saved,...data.saved]);
    if(!persist('entries',notes)||!persist('saved',[...stars])){pop.close();return}
    entries=notes;saved=stars;pop.close();journal();notify('기록과 보관한 카드를 합쳤어요.')
-  }catch{$('#warn').textContent='ACT with LOVE Card 백업 파일인지 확인해 주세요.'}
+  }catch{$('#warn').textContent='사랑 대화 질문 카드 백업 파일인지 확인해 주세요.'}
  }
 }
 function share(){
  const href=new URL(cardHref(current),location.origin+location.pathname).href;
- const title='사랑 대화 카드 · '+current.title;
+
  modal('카드 공유하기',`<p>${modeNames[mode]} 모드로 이 카드를 열 수 있어요. 실천 기록과 보관 목록은 공유되지 않아요.</p><label class="urlbox"><small>${pad(current.id)}　${current.title}</small><input readonly id="shareUrl" aria-label="카드 링크" value="${text(href)}"></label>
  <button class="opt" id="copy">${ico('copy')}링크 복사</button>
  ${navigator.share?`<button class="opt" id="nativeShare">${ico('share')}공유 메뉴 열기</button>`:''}
@@ -296,7 +298,7 @@ function share(){
   catch{$('#shareUrl').select();$('#shareHint').textContent='위 주소를 복사해 주세요.'}
  };
  if($('#nativeShare'))$('#nativeShare').onclick=async()=>{
-  try{await navigator.share({title,text:title+' · '+modeNames[mode],url:href});pop.close()}catch(e){if(e.name!=='AbortError')$('#shareHint').textContent='링크 복사를 이용해 주세요.'}
+  try{await navigator.share({title:siteName,text:siteDescription,url:href});pop.close()}catch(e){if(e.name!=='AbortError')$('#shareHint').textContent='링크 복사를 이용해 주세요.'}
  };
 }
 
@@ -396,7 +398,7 @@ function render(){
   if(page==='library'&&old!=='card')libScroll=0;
  }
  view=page;
- document.title=(current?current.title+' · ':'')+'사랑 대화 카드 · ACT with LOVE';
+ document.title=siteName;
  $('nav').innerHTML=nav.map(([path,label,k])=>`<a href="#${path}" ${(current?'draw':view)===path?'aria-current="page"':''}>${ico(k,18)}${label}</a>`).join('');
  const toTerm=view==='guide'&&id&&document.getElementById(id);
  if(toTerm&&toTerm.closest('.guide')){
