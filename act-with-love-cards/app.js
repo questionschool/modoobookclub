@@ -154,10 +154,12 @@ function guide(){
  </tbody></table></aside>
  <h2>카드와 기록 보관하기</h2>
  <p>카드의 책갈피를 눌러 보관하거나 이미지로 저장할 수 있습니다. 실천 기록과 책갈피는 현재 기기의 이 브라우저에만 저장됩니다. 공용 기기에 민감한 내용을 남기지 마세요. 브라우저 데이터를 지우기 전에는 ‘실천 기록’의 ‘기록 관리’에서 백업을 받아 두세요.</p>
- <h2>이 카드를 만든 사람들</h2>
- <p>낭만북클럽에서 함께 읽는 러스 해리스의 『행동으로 사랑하라』(이영호 옮김, 학지사, 2018)를 참고해 만든 독립적인 독서 활동입니다. 장면과 질문, 활동은 모임을 위해 새로 썼으며 삽화는 AI를 활용해 새로 제작했습니다.</p>
- <p>저자나 출판사의 공식 카드가 아니며 전문적인 상담을 대신하지 않습니다. 글꼴은 <a href="./OFL.txt" target="_blank" rel="noopener">Noto Serif KR</a>을 사용했습니다.</p>
- <div class="guideLinks"><a href="https://bookclub.questionschool.net/" target="_blank" rel="noopener">낭만북클럽 ↗</a><a href="https://www.actmindfully.com.au/" target="_blank" rel="noopener">ACT Mindfully ↗</a></div>
+ <h2 id="creators">이 카드를 만든 사람들</h2>
+ <p>사랑 대화 카드는 러스 해리스의 『행동으로 사랑하라』를 바탕으로 합니다.</p>
+ <p>모두의 심리상담사 <strong>농담</strong>과 질문술사 <strong>지평</strong>이 <strong>모두의 새벽 + 낭만북클럽</strong> 낭독모임 멤버들과 대화하며 함께 만들어 가고 있습니다.</p>
+ <p>각 카드의 장면과 질문, 실천은 모임을 위해 새로 썼습니다. 이 카드는 독서 모임의 비공식 자료이며 전문적인 상담을 대신하지 않습니다.</p>
+ <p class="credits">삽화는 AI를 활용해 제작했고, 글꼴은 <a href="./OFL.txt" target="_blank" rel="noopener">Noto Serif KR</a>을 사용했습니다.</p>
+ <div class="guideLinks"><a href="https://bookclub.questionschool.net/" target="_blank" rel="noopener">모두의 새벽 + 낭만북클럽 ↗</a><a href="https://www.actmindfully.com.au/" target="_blank" rel="noopener">ACT Mindfully ↗</a></div>
  </div></div>`;
 }
 function modal(title,content){

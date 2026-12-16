@@ -144,7 +144,7 @@ nav a[aria-current] svg{stroke-width:2}
 .topicline{display:grid;grid-template-columns:155px 1fr 21px;gap:15px;width:100%;text-align:left;white-space:normal;margin-top:8px;padding:14px 0;border-top:1px solid var(--line)}
 .topicline:hover .topic{color:var(--red)}
 .topicline p{font-size:15px;line-height:1.72}.topicline i{display:block;font-family:Georgia,serif;margin-bottom:5px}
-.guideLinks{gap:25px;margin-top:20px;font-size:14px;font-weight:600}
+.guideLinks{flex-wrap:wrap;gap:25px;margin-top:20px;font-size:14px;font-weight:600}
 dialog{width:min(92vw,510px);background:#fffeff;padding:28px 30px 31px;max-height:89svh;color:var(--ink)}
 dialog::backdrop{background:#18234766;backdrop-filter:blur(5px)}
 body:has(dialog[open]){overflow:hidden}
@@ -333,3 +333,7 @@ dialog p{font-size:15px}.fine{font-size:13px;margin-top:12px;line-height:1.65}.o
 .readfoot{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;line-height:1.58}
 .readfoot .chapterTitle{font-weight:600;color:#4c5974}
 @media(max-width:760px){.readfoot>span:first-child{flex-basis:100%}.readfoot{font-size:13px}}
+
+.guide p.credits{font-size:14px;color:var(--muted)}
+.guideLinks a{white-space:nowrap}
+.guideLinks{row-gap:10px}
